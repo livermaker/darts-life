@@ -1,0 +1,1926 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>ダーツ選手の人生 | 育成スロット＆人生シミュレーション</title>
+<meta name="description" content="無料ブラウザゲーム「ダーツ選手の人生」。15歳からの育成スロットで能力と特殊能力を決め、18歳でデビューして65歳まで生きる人生シミュレーション。世界王者になれるのは約8人に1人。選択とミニゲーム次第で下剋上も転落も。">
+<meta property="og:title" content="ダーツ選手の人生 | 育成スロット＆人生シミュレーション">
+<meta property="og:description" content="育成スロットで能力を決めて、18歳デビューから65歳まで。世界王者になれるのは約8人に1人の無料ブラウザゲーム。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://livermaker.github.io/darts-life/">
+<meta property="og:site_name" content="ダーツ選手の人生">
+<meta name="twitter:card" content="summary">
+<link rel="canonical" href="https://livermaker.github.io/darts-life/">
+<style>
+:root{
+  --bg:#101623;--panel:#1a2338;--panel2:#222f4d;--text:#eef2f9;--muted:#a9b7cf;
+  --accent:#f5b301;--accent2:#22c55e;--danger:#ef4444;--border:#31436b;--shadow:0 10px 28px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;font-family:"Hiragino Sans","Noto Sans JP",system-ui,sans-serif;background:radial-gradient(1200px 600px at 50% -10%,#24365e,var(--bg));color:var(--text);height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+header{flex:0 0 auto;padding:10px 14px 8px;display:flex;align-items:center;gap:10px;justify-content:space-between}
+header h1{font-size:19px;margin:0;white-space:nowrap}
+.hud{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.chip{background:rgba(255,255,255,.08);border:1px solid var(--border);border-radius:999px;padding:3px 10px;font-size:12.5px;white-space:nowrap}
+.chip b{color:var(--accent)}
+main{flex:1 1 auto;min-height:0;max-width:760px;width:100%;margin:0 auto;padding:4px 12px 10px;display:flex;flex-direction:column}
+.screen{display:none;flex:1;min-height:0;flex-direction:column}
+.screen.active{display:flex}
+.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--border);border-radius:16px;padding:16px;box-shadow:var(--shadow)}
+.scroll{overflow-y:auto;min-height:0;-webkit-overflow-scrolling:touch}
+h2{margin:0 0 8px;font-size:20px}
+h3{margin:14px 0 6px;font-size:16px}
+p{line-height:1.65}
+.small{font-size:13px;color:var(--muted);line-height:1.6}
+.center{text-align:center}
+button{font-family:inherit;cursor:pointer;border:0;border-radius:12px;padding:13px 18px;font-size:16px;font-weight:800;background:#33456e;color:var(--text)}
+button:active{transform:scale(.98)}
+button:disabled{opacity:.45;cursor:default;transform:none}
+button.primary{background:linear-gradient(180deg,#ffd34d,var(--accent));color:#2a1e00;font-size:18px;width:100%;padding:16px}
+button.green{background:linear-gradient(180deg,#4ade80,var(--accent2));color:#052e12}
+button.ghost{background:transparent;border:1px solid var(--border);color:var(--muted);font-size:13px;padding:8px 12px}
+.btnrow{display:flex;gap:10px;margin-top:12px}
+.btnrow button{flex:1}
+select{background:var(--panel);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:10px;font-size:15px;font-family:inherit}
+/* スロット */
+.slot-machine{background:linear-gradient(180deg,#3a2b12,#211806);border:3px solid #8a6a1f;border-radius:20px;padding:14px;box-shadow:inset 0 0 35px rgba(0,0,0,.55),var(--shadow)}
+.slot-title{font-weight:900;letter-spacing:.16em;color:#ffe08a;text-align:center;margin-bottom:10px;font-size:15px}
+.reels{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.reel-box{text-align:center}
+.reel-label{font-weight:800;color:#ffe08a;font-size:12.5px;margin-bottom:4px;white-space:nowrap}
+.reel{height:74px;display:grid;place-items:center;font-size:40px;font-weight:900;color:#333;background:linear-gradient(180deg,#fff8df,#e9dcc0);border-radius:13px;border:3px solid #7c642d;box-shadow:inset 0 -10px 16px rgba(0,0,0,.18)}
+.reel.spinning{animation:shake .11s infinite alternate;filter:blur(1px)}
+.reel.rank-S{background:linear-gradient(180deg,#fff3b0,#ffd43b);color:#7a5200;box-shadow:0 0 24px #ffd43b}
+.reel.rank-A{background:linear-gradient(180deg,#ffe0e6,#ff8fab);color:#7a1030}
+.reel.rank-B{background:linear-gradient(180deg,#ffe8cc,#ffb35c);color:#7a3d00}
+.reel.rank-C{background:linear-gradient(180deg,#d3f9d8,#69db7c);color:#14532d}
+.reel.rank-D{background:linear-gradient(180deg,#d0ebff,#74c0fc);color:#0b3d66}
+.reel.rank-E{background:linear-gradient(180deg,#e9ecef,#adb5bd);color:#343a40}
+.reel.rank-F{background:linear-gradient(180deg,#868e96,#495057);color:#f1f3f5}
+@keyframes shake{from{transform:translateY(-3px)}to{transform:translateY(3px)}}
+.reel-growth{margin-top:3px;font-weight:800;color:#8df0b7;font-size:13px;min-height:19px}
+.progress{height:10px;background:#2a3854;border-radius:99px;overflow:hidden;margin:10px 0 4px}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .3s}
+/* 能力 */
+.ability{display:grid;grid-template-columns:118px 34px 1fr 38px;align-items:center;gap:8px;padding:6px 0;border-bottom:1px dashed rgba(255,255,255,.08);font-size:14.5px}
+.rank-badge{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:8px;font-weight:900;color:#111}
+.rank-S{background:#ffd43b}.rank-A{background:#ff8fab}.rank-B{background:#ffb35c}.rank-C{background:#69db7c}
+.rank-D{background:#74c0fc}.rank-E{background:#adb5bd}.rank-F{background:#868e96;color:#fff}.rank-G{background:#495057;color:#fff}
+.bar{height:10px;background:#2a3854;border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#38bdf8,var(--accent2))}
+.special{display:inline-block;border-radius:999px;padding:4px 11px;margin:3px 2px;font-size:13px;font-weight:800}
+.special.gold{background:linear-gradient(180deg,#ffe066,#f5b301);color:#4a3200}
+.special.blue{background:#1d4ed8;color:#dbeafe}
+.special.red{background:#b91c1c;color:#fee2e2}
+/* シミュレーション */
+.year-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.year-head .age{font-size:34px;font-weight:900;color:var(--accent)}
+.event{border-left:4px solid var(--accent);background:rgba(255,255,255,.05);border-radius:0 12px 12px 0;padding:10px 13px;margin:9px 0}
+.event.bad{border-left-color:var(--danger)}
+.event.good{border-left-color:var(--accent2)}
+.event .t{font-weight:900;font-size:16px}
+.event .x{color:var(--muted);font-size:14px;line-height:1.6;margin-top:2px}
+.effects{font-size:12.5px;margin-top:5px}
+.effects span{display:inline-block;background:rgba(255,255,255,.09);border-radius:6px;padding:1px 7px;margin:1px 2px}
+.big-grade{font-size:74px;font-weight:900;line-height:1.05;color:var(--accent);text-shadow:0 4px 24px rgba(245,179,1,.45)}
+.numbers{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.number{background:rgba(255,255,255,.06);border:1px solid var(--border);border-radius:12px;padding:10px 13px;display:flex;justify-content:space-between;align-items:center;font-size:14px}
+.number b{font-size:18px;color:var(--accent)}
+.choice-btn{display:block;width:100%;text-align:left;margin:9px 0;padding:15px;background:var(--panel2);border:1px solid var(--border);line-height:1.55}
+.choice-btn small{display:block;color:var(--muted);font-weight:400;margin-top:3px}
+.timeline-item{padding:8px 2px;border-bottom:1px dashed rgba(255,255,255,.09);font-size:14px;line-height:1.6}
+.timeline-item b{color:var(--accent)}
+/* ミニゲーム */
+#board{display:block;margin:4px auto;max-width:min(78vw,330px);width:100%;height:auto}
+.gauge{position:relative;height:30px;background:linear-gradient(90deg,#7f1d1d,#b45309 30%,#16a34a 46%,#16a34a 54%,#b45309 70%,#7f1d1d);border-radius:10px;margin:12px 0 4px;border:2px solid var(--border)}
+.gauge .target{position:absolute;top:0;bottom:0;width:8%;background:rgba(255,255,255,.45);border-left:2px solid #fff;border-right:2px solid #fff;transform:translateX(-50%)}
+.gauge .marker{position:absolute;top:-4px;bottom:-4px;width:6px;background:#fff;border-radius:3px;box-shadow:0 0 8px #fff;left:50%}
+.dart-scores{font-size:20px;font-weight:900;text-align:center;min-height:30px}
+/* タブバー */
+nav{flex:0 0 auto;display:grid;grid-template-columns:repeat(4,1fr);background:rgba(16,22,35,.96);border-top:1px solid var(--border);padding-bottom:env(safe-area-inset-bottom)}
+nav button{background:transparent;color:var(--muted);border-radius:0;padding:10px 2px 8px;font-size:12.5px;font-weight:800}
+nav button .ico{display:block;font-size:21px;margin-bottom:1px}
+nav button.active{color:var(--accent)}
+.confetti{position:fixed;top:-12px;width:9px;height:14px;z-index:50;pointer-events:none;animation:fall 1.7s ease-in forwards}
+@keyframes fall{to{transform:translateY(105dvh) rotate(720deg);opacity:.15}}
+.banner{border-radius:12px;padding:11px 14px;margin:10px 0;font-weight:900;text-align:center}
+.banner.gold{background:linear-gradient(180deg,#ffe066,#f5b301);color:#4a3200}
+.banner.blue{background:#1d4ed8;color:#dbeafe}
+.banner.red{background:#b91c1c;color:#fee2e2}
+.hidden{display:none!important}
+
+.subtabs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 12px}
+.subtabs button{flex:1;padding:9px 4px;font-size:13px;background:rgba(255,255,255,.07);border:1px solid var(--border);color:var(--muted);white-space:nowrap}
+.subtabs button.active{background:var(--accent);color:#2a1e00}
+.shop-item,.ach-item{display:flex;gap:10px;align-items:center;background:rgba(255,255,255,.05);border:1px solid var(--border);border-radius:12px;padding:10px 12px;margin:8px 0}
+.shop-item .grow,.ach-item .grow{flex:1;min-width:0}
+.shop-item .t,.ach-item .t{font-weight:900}
+.shop-item .x,.ach-item .x{color:var(--muted);font-size:12.5px;line-height:1.5}
+.shop-item button{padding:9px 12px;font-size:13.5px;white-space:nowrap}
+.shop-item button.selected{background:var(--accent2);color:#052e12}
+.ach-item.locked{opacity:.45}
+.dex-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.dex-item{border-radius:12px;padding:10px;border:1px solid var(--border);background:rgba(255,255,255,.05);font-size:13px;line-height:1.55}
+.dex-item.locked{opacity:.45;text-align:center;font-size:20px;padding:18px 10px}
+.dex-item.gold{border-color:#f5b301}.dex-item.blue{border-color:#3b82f6}.dex-item.red{border-color:#ef4444}
+.diff-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.diff-row button{padding:12px 4px;font-size:14px;background:rgba(255,255,255,.07);border:1px solid var(--border);color:var(--muted)}
+.diff-row button.selected{background:var(--accent);color:#2a1e00}
+.diff-row small{display:block;font-weight:400;font-size:11px;margin-top:2px}
+input[type=text]{width:100%;padding:12px;border-radius:10px;border:1px solid var(--border);background:var(--panel);color:var(--text);font-size:16px;font-family:inherit}
+@media(max-width:430px){
+  header h1{font-size:16px}.chip{font-size:11px;padding:2px 8px}
+  .reel{height:62px;font-size:33px}.reel-label{font-size:11px}
+  .ability{grid-template-columns:102px 30px 1fr 34px;font-size:13.5px}
+}
+
+/* 共有ボタン・フッター（公開版追加） */
+.share-row{display:flex;gap:10px;margin:12px 0}
+.share-btn{flex:1;display:block;text-align:center;text-decoration:none;font-weight:900;border-radius:12px;padding:13px 10px;font-size:15px;color:#fff}
+.share-btn:active{transform:scale(.98)}
+.share-btn.line{background:#06c755}
+.share-btn.x{background:#000;border:1px solid #444}
+footer.site{flex:0 0 auto;text-align:center;padding:6px 10px 2px;font-size:12px;color:var(--muted)}
+footer.site a{color:var(--muted);margin:0 8px}
+</style>
+</head>
+<body>
+<header>
+  <h1>🎯 ダーツ選手の人生</h1>
+  <div class="hud" id="hud"></div>
+</header>
+<main>
+  <section class="screen active" id="screen-main"></section>
+  <section class="screen" id="screen-ability"></section>
+  <section class="screen" id="screen-timeline"></section>
+  <section class="screen" id="screen-record"></section>
+</main>
+<footer class="site"><a href="about.html">🎯 遊び方・ゲーム紹介</a><a href="privacy.html">プライバシーポリシー</a></footer>
+<nav id="tabbar">
+  <button data-tab="main" class="active"><span class="ico">🎰</span><span id="tabMainLabel">育成</span></button>
+  <button data-tab="ability"><span class="ico">📊</span>能力</button>
+  <button data-tab="timeline"><span class="ico">📖</span>年表</button>
+  <button data-tab="record"><span class="ico">🏆</span>記録</button>
+</nav>
+
+<script>
+"use strict";
+/* ============================================================
+   ダーツ選手の人生
+   フェーズ1：育成スロット（15歳〜18歳・全24回）で能力と特能が決まる
+   フェーズ2：人生シミュレーション（18歳〜65歳）年単位で進行
+   ============================================================ */
+
+/* ---------- 基本ユーティリティ ---------- */
+const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
+const rand=(min,max)=>min+Math.random()*(max-min);
+const randInt=(min,max)=>Math.floor(rand(min,max+1));
+const pick=arr=>arr[Math.floor(Math.random()*arr.length)];
+function weightedPick(items){
+  const total=items.reduce((s,x)=>s+(x.weight||1),0);
+  let r=Math.random()*total;
+  for(const item of items){r-=item.weight||1;if(r<=0)return item;}
+  return items[items.length-1];
+}
+function gauss(){
+  let u=0,v=0;
+  while(u===0)u=Math.random();
+  while(v===0)v=Math.random();
+  return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);
+}
+const fmtMoney=v=>(v>=10000?(v/10000).toFixed(2).replace(/\.?0+$/,"")+"億円":Math.round(v).toLocaleString()+"万円");
+
+/* ---------- 能力定義（9能力・うち8つがスロット対象） ---------- */
+const ABILITIES=[
+  {stat:"accuracy",label:"精度",icon:"🎯",desc:"着弾ブレの基本",weight:.22},
+  {stat:"mental",label:"メンタル",icon:"🧠",desc:"大舞台での安定",weight:.14},
+  {stat:"stamina",label:"体力",icon:"💪",desc:"消耗・怪我のしにくさ",weight:.08},
+  {stat:"grouping",label:"グルーピング",icon:"🧲",desc:"3投のまとまり",weight:.14},
+  {stat:"calculation",label:"計算力",icon:"🧮",desc:"チェックアウトの読み",weight:.10},
+  {stat:"release",label:"リリース",icon:"🖐️",desc:"タイミングの許容範囲",weight:.12},
+  {stat:"experience",label:"試合勘",icon:"👁️",desc:"格上・大舞台への対応",weight:.08},
+  {stat:"form",label:"フォーム",icon:"🧍",desc:"再現性",weight:.12},
+  {stat:"popularity",label:"人気",icon:"⭐",desc:"スポンサー・収入",weight:0,slot:false}
+];
+const SLOT_REELS=ABILITIES.filter(a=>a.slot!==false);
+const TRAINING_SPINS=24; // 15歳〜18歳、1回=約1.5か月
+const RANK_TABLE=[
+  {rank:"S",weight:3,growth:[3.6,4.6]},
+  {rank:"A",weight:10,growth:[3.0,3.6]},
+  {rank:"B",weight:22,growth:[2.0,2.4]},
+  {rank:"C",weight:30,growth:[1.4,1.7]},
+  {rank:"D",weight:22,growth:[0.6,0.8]},
+  {rank:"E",weight:10,growth:[0,0]},
+  {rank:"F",weight:3,growth:[-0.8,-0.8]}
+];
+function rankOf(v){
+  if(v>=90)return"S";if(v>=80)return"A";if(v>=70)return"B";
+  if(v>=60)return"C";if(v>=50)return"D";if(v>=40)return"E";
+  if(v>=30)return"F";return"G";
+}
+function hasSpecial(s,id){return (s.specials||[]).includes(id);}
+
+/* ---------- 特殊能力（金特7・青特11・赤特7＝25種類） ---------- */
+const SPECIALS=[
+  {id:"precision",name:"精密機械",rarity:"gold",icon:"🎯",desc:"着弾のブレが大きく減る"},
+  {id:"clutch",name:"勝負強さ",rarity:"gold",icon:"🔥",desc:"世界選手権で力を発揮する"},
+  {id:"ironman",name:"鉄人",rarity:"gold",icon:"🦾",desc:"体力の消耗が半分、怪我しにくい"},
+  {id:"star",name:"スター性",rarity:"gold",icon:"🌟",desc:"人気の上がり方が1.5倍"},
+  {id:"goldenarm",name:"黄金の右腕",rarity:"gold",icon:"💪",desc:"精度の伸びが1.25倍"},
+  {id:"phoenix",name:"不死鳥",rarity:"gold",icon:"🦅",desc:"トラブル時の低下が半分"},
+  {id:"groupmaster",name:"神のグルーピング",rarity:"gold",icon:"🧲",desc:"グルーピングの伸び1.25倍、ブレ大幅減"},
+  {id:"concentration",name:"集中力",rarity:"blue",icon:"🧘",desc:"着弾のブレが少し減る"},
+  {id:"practice",name:"練習の虫",rarity:"blue",icon:"📚",desc:"すべての能力の伸びが1.15倍"},
+  {id:"overseas",name:"海外適性",rarity:"blue",icon:"✈️",desc:"海外で結果を出しやすい"},
+  {id:"leftykiller",name:"左利きキラー",rarity:"blue",icon:"⚔️",desc:"格上にも勝ちやすい"},
+  {id:"fan",name:"ファンサービス",rarity:"blue",icon:"🙌",desc:"人気が上がりやすい"},
+  {id:"frugal",name:"経済観念",rarity:"blue",icon:"👛",desc:"出費が半分になる"},
+  {id:"staminaup",name:"スタミナお化け",rarity:"blue",icon:"🏃",desc:"体力の伸びが1.3倍"},
+  {id:"calm",name:"冷静沈着",rarity:"blue",icon:"🧊",desc:"メンタルの伸び1.2倍"},
+  {id:"calculator",name:"計算の鬼",rarity:"blue",icon:"🧮",desc:"計算力の伸び1.25倍"},
+  {id:"softrelease",name:"しなやかなリリース",rarity:"blue",icon:"🖐️",desc:"リリースの伸び1.25倍"},
+  {id:"formcraft",name:"フォーム職人",rarity:"blue",icon:"🧍",desc:"フォームの伸び1.25倍"},
+  {id:"glass",name:"ガラスの肩",rarity:"red",icon:"🤕",desc:"怪我しやすく体力消耗1.4倍"},
+  {id:"pressure",name:"プレッシャーに弱い",rarity:"red",icon:"😰",desc:"世界選手権で力を出せない"},
+  {id:"wasteful",name:"浪費家",rarity:"red",icon:"💸",desc:"収入が減り出費が増える"},
+  {id:"slumpbody",name:"スランプ体質",rarity:"red",icon:"📉",desc:"精度が伸びにくくスランプ多め"},
+  {id:"nightowl",name:"夜更かし",rarity:"red",icon:"🦉",desc:"体力が伸びにくい"},
+  {id:"stagefright",name:"本番に弱い",rarity:"red",icon:"🎭",desc:"大会でブレが増える"},
+  {id:"miscalc",name:"計算ミス癖",rarity:"red",icon:"🧮",desc:"計算力が伸びにくい"}
+];
+const RARITY_LABEL={gold:"金特",blue:"青特",red:"赤特"};
+const specialById=id=>SPECIALS.find(x=>x.id===id);
+
+/* ---------- 難易度 ---------- */
+const DIFFICULTY={
+  normal:{label:"ノーマル",icon:"🎯",rival:0,threshold:0,reward:1,desc:"世界王者 約12%"},
+  hard:{label:"ハード",icon:"🔥",rival:2,threshold:4,reward:1.6,desc:"強豪世代・報酬1.6倍"},
+  legend:{label:"レジェンド",icon:"👑",rival:4,threshold:8,reward:2.4,desc:"黄金世代・報酬2.4倍"}
+};
+
+/* ---------- ゲーム状態 ---------- */
+function createState(opts){
+  opts=opts||{};
+  const perks=Object.assign({},opts.perks||{});
+  const s={
+    phase:"training", // start -> training -> profile -> life -> ending
+    name:opts.name||"名無しの選手",
+    difficulty:opts.difficulty||"normal", perks,
+    eraLevel:rand(-2,2),
+    age:15, spinsLeft:TRAINING_SPINS+(perks.extraSpin?1:0), spinsDone:0,
+    spinsTotal:TRAINING_SPINS+(perks.extraSpin?1:0),
+    money:30, ranking:180, bestRank:180,
+    wins:0, worldTitles:0, worldFinals:0, totalPrize:0, careerIncome:0,
+    flags:{}, specials:[], timeline:[], lastYearEvents:[],
+    route:null, overall:0, grade:null,
+    retired:false, retireAge:null, career:null, careerSuccess:0, hallOfFame:false,
+    titleAges:[], firstWinAge:null, firstTitleAge:null, maxMoney:0,
+    pointsEarned:0, newAchievements:[], metaSaved:false,
+    married:false, children:0, pending:null, choiceDone:{}, finished:false, title:null,
+    playerSkill:Object.assign({choice:"normal",mini:"normal"},opts.playerSkill||{}),
+    momentum:0, nextChoiceAge:19, lastChoiceAge:0, lastKeyAge:0, keyWins:0,
+    choiceStats:{taken:0,success:0,fail:0},
+    miniStats:{plays:0,best:0,over150:0,perfect:0}
+  };
+  s.talent={};
+  for(const a of ABILITIES){
+    s.talent[a.stat]=rand(0.62,1.40); // 能力ごとの才能係数（育成結果のばらつき）
+    if(a.stat==="experience")s[a.stat]=rand(10,24);
+    else if(a.stat==="stamina")s[a.stat]=rand(48,72);
+    else if(a.stat==="popularity")s[a.stat]=rand(3,14);
+    else s[a.stat]=rand(25,45);
+  }
+  /* 周回特典の適用 */
+  if(perks.talent)for(const k in s.talent)s.talent[k]*=1.04;
+  if(perks.boost)for(const a of SLOT_REELS)s[a.stat]=clamp(s[a.stat]+1,0,100);
+  if(perks.moneyUp)s.money+=500;
+  if(perks.popUp)s.popularity=clamp(s.popularity+12,0,100);
+  if(perks.amulet)s.flags.amulet=true;
+  if(perks.specialTicket){
+    const rarity=Math.random()<0.10?"gold":"blue";
+    const pool=SPECIALS.filter(x=>x.rarity===rarity);
+    const sp=pick(pool);
+    s.specials.push(sp.id);
+    s.flags.ticketSpecial=sp.id;
+  }
+  s.maxMoney=s.money;
+  return s;
+}
+function addTimeline(s,text){
+  s.timeline.push({age:Math.floor(s.age),text});
+}
+function overallOf(s){
+  let sum=0;
+  for(const a of ABILITIES)sum+=s[a.stat]*a.weight;
+  const gold=s.specials.filter(id=>specialById(id).rarity==="gold").length;
+  const red=s.specials.filter(id=>specialById(id).rarity==="red").length;
+  return Math.round((sum+gold*1.2-red*0.8)*10)/10;
+}
+function gradeOf(overall){
+  if(overall>=74)return{grade:"S",label:"S級逸材"};
+  if(overall>=70)return{grade:"A",label:"A級有望株"};
+  if(overall>=65)return{grade:"B",label:"B級プロ候補"};
+  if(overall>=57)return{grade:"C",label:"C級原石"};
+  return{grade:"D",label:"D級たたき上げ"};
+}
+
+/* ---------- フェーズ1：育成スロット ---------- */
+function growthFor(stat,entry,s){
+  let base=rand(entry.growth[0],entry.growth[1]);
+  if(base<=0)return base;
+  let factor=clamp((106-s[stat])/56,0.28,1)*((s.talent&&s.talent[stat])||1);
+  if(stat==="stamina")factor=clamp((118-s[stat])/52,0.3,1.15);
+  if(stat==="experience")factor*=0.62; // 試合勘は実戦で伸びる
+  if(stat==="mental")factor*=0.88;
+  if(hasSpecial(s,"practice"))factor*=1.15;
+  if(stat==="accuracy"&&hasSpecial(s,"goldenarm"))factor*=1.25;
+  if(stat==="accuracy"&&hasSpecial(s,"slumpbody"))factor*=0.85;
+  if(stat==="mental"&&hasSpecial(s,"calm"))factor*=1.2;
+  if(stat==="stamina"&&hasSpecial(s,"staminaup"))factor*=1.3;
+  if(stat==="stamina"&&hasSpecial(s,"nightowl"))factor*=0.6;
+  if(stat==="grouping"&&hasSpecial(s,"groupmaster"))factor*=1.25;
+  if(stat==="calculation"&&hasSpecial(s,"calculator"))factor*=1.25;
+  if(stat==="calculation"&&hasSpecial(s,"miscalc"))factor*=0.7;
+  if(stat==="release"&&hasSpecial(s,"softrelease"))factor*=1.25;
+  if(stat==="form"&&hasSpecial(s,"formcraft"))factor*=1.25;
+  return Math.round(base*factor*10)/10;
+}
+function determineSpecial(results,s){
+  const owned=new Set(s.specials);
+  const sCount=results.filter(r=>r.rank==="S").length;
+  const aCount=results.filter(r=>r.rank==="A").length;
+  const fCount=results.filter(r=>r.rank==="F").length;
+  if(fCount>=2&&Math.random()<0.18){
+    if(s.flags.amulet){s.flags.amulet=false;s.flags.amuletUsed=true;return null;}
+    const pool=SPECIALS.filter(x=>x.rarity==="red"&&!owned.has(x.id));
+    if(pool.length)return pick(pool);
+  }
+  let chance=0;
+  if(sCount>=1)chance=0.32;
+  else if(aCount>=3)chance=0.15;
+  if(sCount>=2)chance=0.52;
+  if(Math.random()>=chance)return null;
+  const goldRate=sCount>=2?0.45:sCount>=1?0.30:0.18;
+  const rarity=Math.random()<goldRate?"gold":"blue";
+  let pool=SPECIALS.filter(x=>x.rarity===rarity&&!owned.has(x.id));
+  if(!pool.length)pool=SPECIALS.filter(x=>x.rarity!=="red"&&!owned.has(x.id));
+  return pool.length?pick(pool):null;
+}
+function doTrainingSpin(s){
+  if(s.phase!=="training"||s.spinsLeft<=0)return null;
+  const results=SLOT_REELS.map(reel=>{
+    const entry=weightedPick(RANK_TABLE);
+    return{stat:reel.stat,label:reel.label,icon:reel.icon,rank:entry.rank,growth:growthFor(reel.stat,entry,s)};
+  });
+  for(const r of results)s[r.stat]=clamp(Math.round((s[r.stat]+r.growth)*10)/10,1,100);
+  const sp=determineSpecial(results,s);
+  if(sp){s.specials.push(sp.id);recordSpecialSeen(sp.id);}
+  s.spinsLeft--;s.spinsDone++;
+  s.age=15+s.spinsDone*(3/s.spinsTotal);
+  if(s.spinsLeft<=0){s.age=18;finishTraining(s);}
+  return{results,special:sp};
+}
+function finishTraining(s){
+  s.overall=overallOf(s);
+  const g=gradeOf(s.overall);
+  s.grade=g.grade;s.gradeLabel=g.label;
+  if(s.overall>=72){s.route="海外プロ契約";s.ranking=randInt(55,80);s.money+=220;s.popularity=clamp(s.popularity+16,0,100);s.flags.overseas=true;}
+  else if(s.overall>=66){s.route="国内プロ契約";s.ranking=randInt(85,115);s.money+=120;s.popularity=clamp(s.popularity+10,0,100);}
+  else if(s.overall>=57){s.route="プロテスト合格";s.ranking=randInt(120,150);s.money+=50;s.popularity=clamp(s.popularity+5,0,100);}
+  else{s.route="アマチュアスタート";s.ranking=randInt(155,185);s.money+=10;}
+  s.bestRank=s.ranking;
+  s.phase="profile";
+  addTimeline(s,`育成期間終了。総合${s.overall}（${g.label}）で${s.route}。世界ランキング${s.ranking}位からプロ人生が始まる。`);
+}
+function scoutComment(s){
+  const sorted=[...SLOT_REELS].sort((a,b)=>s[b.stat]-s[a.stat]);
+  const top=sorted[0],low=sorted[sorted.length-1];
+  const golds=s.specials.filter(id=>specialById(id).rarity==="gold").map(id=>specialById(id).name);
+  let text=`${top.icon}${top.label}（${rankOf(s[top.stat])}）が最大の武器。`;
+  if(golds.length)text+=`金特「${golds.join("」「")}」は大舞台で効くはずだ。`;
+  text+=`一方で${low.label}（${rankOf(s[low.stat])}）は課題。`;
+  if(s.overall>=72)text+="海外でも通用する逸材と評価された。";
+  else if(s.overall>=66)text+="即戦力として国内ツアーで勝負できる。";
+  else if(s.overall>=57)text+="磨けば化ける原石だ。";
+  else text+="下積みからのスタートだが、伸びしろは未知数だ。";
+  return text;
+}
+
+/* ---------- 効果適用 ---------- */
+const EFFECT_LABEL={accuracy:"精度",mental:"メンタル",stamina:"体力",grouping:"グルーピング",calculation:"計算力",
+  release:"リリース",experience:"試合勘",form:"フォーム",popularity:"人気",money:"お金",ranking:"ランキング",momentum:"勢い",careerSuccess:"セカンドキャリア成功度"};
+function applyEffects(s,effects,cat){
+  const applied={};
+  for(const k in effects){
+    let v=effects[k];
+    let delta=Array.isArray(v)?Math.round(rand(v[0],v[1])):v;
+    if(k==="stamina"&&delta<0){
+      if(hasSpecial(s,"ironman"))delta=Math.round(delta*0.5);
+      if(hasSpecial(s,"glass"))delta=Math.round(delta*1.4);
+    }
+    if(cat==="trouble"&&delta<0&&["accuracy","mental"].includes(k)&&hasSpecial(s,"phoenix"))delta=Math.round(delta*0.5);
+    if(k==="popularity"&&delta>0){
+      if(hasSpecial(s,"star"))delta=Math.round(delta*1.5);
+      if(hasSpecial(s,"fan"))delta+=1;
+    }
+    if(k==="money"){
+      if(delta<0&&hasSpecial(s,"frugal"))delta=Math.round(delta*0.5);
+      if(delta>0&&hasSpecial(s,"wasteful"))delta=Math.round(delta*0.7);
+      if(delta<0&&hasSpecial(s,"wasteful"))delta=Math.round(delta*1.3);
+    }
+    applied[k]=delta;
+    s[k]+=delta;
+  }
+  for(const a of ABILITIES)s[a.stat]=clamp(Math.round(s[a.stat]*10)/10,0,100);
+  if(s.momentum!==undefined)s.momentum=clamp(Math.round(s.momentum*10)/10,-8,8);
+  if(s.careerSuccess!==undefined)s.careerSuccess=clamp(Math.round(s.careerSuccess*10)/10,0,100);
+  s.money=Math.max(0,Math.round(s.money));
+  s.ranking=clamp(Math.round(s.ranking),1,200);
+  s.bestRank=Math.min(s.bestRank,s.ranking);
+  return applied;
+}
+function effectsText(applied){
+  return Object.entries(applied).filter(([,v])=>v!==0).map(([k,v])=>{
+    if(k==="money")return`お金${v>0?"+":""}${v}万円`;
+    if(k==="ranking")return`ランキング${v<0?"↑"+(-v):"↓"+v}`;
+    return`${EFFECT_LABEL[k]||k}${v>0?"+":""}${v}`;
+  });
+}
+
+/* ---------- 人生イベント（年齢帯別） ---------- */
+function EV(icon,title,cat,minAge,maxAge,text,effects,extra){
+  return Object.assign({icon,title,cat,minAge,maxAge,text,effects:effects||{},weight:10},extra||{});
+}
+const LIFE_EVENTS=[
+  /* 成長期 18〜25 */
+  EV("🔥","宿命のライバル出現","people",18,27,"同世代の天才が現れた。負けたくない相手がいるのは幸せだ。",{mental:[2,4],accuracy:[1,2]}),
+  EV("👴","師匠との出会い","people",18,30,"伝説の元選手に師事することになった。教えは深い。",{accuracy:[2,4],experience:[3,5],form:[1,3]},{flag:"mentor"}),
+  EV("✈️","海外遠征で刺激","overseas",18,32,"海外大会で世界のレベルを肌で感じた。",{accuracy:[1,3],mental:[1,3],money:[-25,-8],stamina:[-5,-2]}),
+  EV("🗣️","語学の勉強","overseas",18,35,"英語を勉強し、海外選手と話せるようになってきた。",{mental:[1,3],popularity:[1,2],money:[-8,-3]}),
+  EV("🎯","新しいマイダーツ","form",18,45,"自分に合うバレルと出会い、グルーピングが劇的に良くなった。",{accuracy:[2,4],grouping:[2,4],money:[-10,-4]}),
+  EV("📈","連勝街道","form",18,40,"小さな大会で勝ち続け、自信がついてきた。",{mental:[2,4],popularity:[2,4]}),
+  EV("💪","徹底した投げ込み","training",18,38,"毎日1000投の投げ込みを続けた。フォームが固まってきた。",{accuracy:[1,3],grouping:[1,3],stamina:[-4,-1]}),
+  EV("🎥","映像分析","training",18,45,"自分の投球映像を分析し、リリースの癖を修正した。",{calculation:[2,4],release:[1,3]}),
+  /* 全盛期 26〜35 */
+  EV("💰","スポンサー契約更新","money",24,42,"スポンサー契約が更新され、条件も良くなった。",{money:[50,120],popularity:[2,4]},{cond:s=>s.popularity>=25}),
+  EV("👕","グッズ販売好調","money",20,50,"自分の名前入りフライトがよく売れている。",{money:[15,50],popularity:[1,3]},{cond:s=>s.popularity>=18}),
+  EV("📺","CM出演","money",22,45,"地元企業のCMに出演した。",{money:[30,80],popularity:[3,6]},{cond:s=>s.popularity>=35}),
+  EV("📱","SNSでバズる","media",18,45,"試合のスーパープレーがSNSで大拡散された。",{popularity:[5,10],mental:[-2,2]}),
+  EV("🎙️","インタビュー特集","media",20,55,"専門誌に特集記事が載った。歩みを振り返る良い機会になった。",{popularity:[2,5],mental:[1,3]}),
+  EV("🎬","ドキュメンタリー密着","media",24,48,"密着取材を受けた。プレッシャーもあるが注目度は上がった。",{popularity:[3,7],stamina:[-4,-1]}),
+  EV("🙌","ファンとの交流","people",18,60,"ファンイベントで子どもたちにダーツを教えた。原点を思い出した。",{popularity:[3,6],mental:[1,3]}),
+  EV("🎓","後輩の指導","people",27,65,"後輩に教えることで、自分の技術を言語化できた。",{experience:[2,4],popularity:[1,3]}),
+  /* トラブル */
+  EV("😱","深刻なスランプ","trouble",18,45,"急に投げ方が分からなくなった。ボードが遠く感じる。",{accuracy:[-6,-3],mental:[-7,-3]}),
+  EV("🤕","肩の故障","trouble",18,50,"肩を痛めてしまった。無理は禁物だ。",{stamina:[-13,-6],accuracy:[-3,-1]}),
+  EV("💥","ダーツの破損","trouble",18,50,"愛用バレルが落下で変形してしまった。",{accuracy:[-3,-1],money:[-14,-5]}),
+  EV("📰","スキャンダル報道","trouble",20,45,"私生活が週刊誌に取り上げられ、騒ぎになった。",{popularity:[-10,-4],mental:[-6,-2]},{cond:s=>s.popularity>=35}),
+  EV("✈️","移動トラブル","trouble",18,48,"飛行機が欠航し、大会会場にギリギリの到着になった。",{stamina:[-7,-3],mental:[-3,-1]}),
+  EV("🤒","体調不良","trouble",18,65,"大事な時期に体調を崩してしまった。",{stamina:[-9,-4]}),
+  EV("🧾","遠征費の工面","money",18,40,"遠征費がかさみ、貯金を切り崩した。",{money:[-35,-12]}),
+  /* 私生活 */
+  EV("❤️","結婚","private",24,42,"長年支えてくれた人と結婚した。家庭が心の支えになる。",{mental:[3,6],money:[-40,-15]},{cond:s=>!s.married,flag:"married"}),
+  EV("👶","子どもの誕生","private",25,45,"子どもが生まれた。守るものが増え、覚悟が決まった。",{mental:[2,5],stamina:[-5,-2],money:[-25,-10]},{cond:s=>s.married&&s.children<2,flag:"child"}),
+  EV("🎣","趣味でリフレッシュ","private",18,65,"釣りに出かけて頭を空っぽにした。良い休養になった。",{stamina:[3,7],mental:[1,4]}),
+  EV("🏠","故郷への凱旋","private",20,65,"地元で凱旋イベントが開かれた。応援してくれる人がこんなにいる。",{popularity:[2,5],mental:[2,5]}),
+  /* ベテラン 36〜48 */
+  EV("🧠","読みの冴え","form",34,48,"体力は落ちても、試合の読みは若い頃より冴えている。",{calculation:[2,4],experience:[2,4]}),
+  EV("🦵","衰えとの戦い","trouble",36,50,"連戦の疲れが抜けにくくなった。調整方法を見直す時期だ。",{stamina:[-8,-3],form:[-2,0]}),
+  EV("🌱","若手の台頭","people",35,50,"次世代のスターが現れ、世代交代の波を感じる。",{mental:[-3,2],popularity:[1,3]}),
+  /* 引退後 */
+  EV("🧑‍🏫","弟子が初優勝","career",40,65,"育てた弟子が大きな大会で初優勝した。自分のことのように嬉しい。",{popularity:[3,6],mental:[2,4]},{career:["coach"]}),
+  EV("🎙️","名解説と評判","career",38,65,"的確な解説が評判を呼び、出演依頼が増えた。",{popularity:[3,6],money:[20,60]},{career:["commentator"]}),
+  EV("🏪","ショップが繁盛","career",38,65,"経営するダーツショップが地域の聖地になった。",{money:[30,90],popularity:[2,4]},{career:["shop"]}),
+  EV("🏛️","協会の改革","career",42,65,"協会役員として、ジュニア育成制度の改革を進めた。",{popularity:[2,5],mental:[1,3]},{career:["association"]}),
+  EV("📱","動画がバズる","career",36,65,"投稿した技術解説動画が大バズりした。",{popularity:[5,10],money:[20,70]},{career:["youtuber"]}),
+  EV("💼","仕事で表彰","career",38,65,"勤務先で表彰された。競技で培った集中力が活きている。",{money:[15,40],mental:[1,3]},{career:["company"]}),
+  EV("🏆","殿堂入りセレモニー","career",50,65,"長年の功績が称えられ、殿堂入りセレモニーが開かれた。",{popularity:[4,8],mental:[2,5]},{cond:s=>s.hallOfFame}),
+  EV("🩺","健康診断で要再検査","trouble",48,65,"健康診断で引っかかり、生活習慣を見直すことになった。",{stamina:[-7,-3],money:[-15,-5]}),
+  EV("🏃","マラソン完走","private",45,65,"市民マラソンを完走した。まだまだ体は動く。",{stamina:[3,6],popularity:[1,3]}),
+  EV("👨‍👩‍👧","家族との時間","private",40,65,"家族とゆっくり過ごす時間が増えた。人生の豊かさを感じる。",{mental:[2,5]})
+];
+
+/* ---------- セカンドキャリア ---------- */
+const CAREERS=[
+  {id:"coach",name:"コーチ・指導者",icon:"🧑‍🏫",desc:"後進を育てる。試合勘と人気が活きる",apt:s=>s.experience*0.6+s.popularity*0.4,base:260},
+  {id:"commentator",name:"解説者・タレント",icon:"🎙️",desc:"テレビや配信で解説。人気と計算力が活きる",apt:s=>s.popularity*0.7+s.calculation*0.3,base:320},
+  {id:"shop",name:"ダーツショップ経営",icon:"🏪",desc:"自分の店を持つ。お金と人気が活きる",apt:s=>clamp(s.money/40,0,60)+s.popularity*0.4,base:300},
+  {id:"association",name:"協会役員",icon:"🏛️",desc:"競技の発展に尽くす。実績とメンタルが活きる",apt:s=>s.worldTitles*14+s.wins*0.8+s.mental*0.3,base:240},
+  {id:"youtuber",name:"YouTuber・配信者",icon:"📱",desc:"技術解説や対戦配信。人気がすべて",apt:s=>s.popularity*0.85+s.accuracy*0.15,base:280},
+  {id:"company",name:"一般企業・会社員",icon:"💼",desc:"安定した生活。体力とメンタルが活きる",apt:s=>s.stamina*0.4+s.mental*0.4+20,base:330}
+];
+const careerById=id=>CAREERS.find(c=>c.id===id);
+
+/* ---------- 競技力・年齢曲線 ---------- */
+function performance(s,world){
+  let p=overallOf(s)+(s.momentum||0);
+  p-=(DIFFICULTY[s.difficulty]||DIFFICULTY.normal).rival;
+  p-=(s.eraLevel||0);
+  if(hasSpecial(s,"precision"))p+=2;
+  if(hasSpecial(s,"groupmaster"))p+=1;
+  if(hasSpecial(s,"concentration"))p+=0.7;
+  if(hasSpecial(s,"leftykiller"))p+=0.7;
+  if(hasSpecial(s,"calculator"))p+=0.5;
+  if(hasSpecial(s,"stagefright"))p-=1.5;
+  if(hasSpecial(s,"miscalc"))p-=0.5;
+  if(world){
+    if(hasSpecial(s,"clutch"))p+=2.5;
+    if(hasSpecial(s,"pressure"))p-=2.5;
+    if(hasSpecial(s,"overseas"))p+=0.8;
+  }
+  if(s.flags.overseas&&s.age<=30)p+=1;
+  return p;
+}
+function ageCurve(s){
+  const age=s.age;
+  const tech=["accuracy","grouping","release","form"];
+  let d={};
+  if(age<=25){for(const t of tech)d[t]=rand(0.3,1.0);d.mental=rand(0.2,0.7);d.stamina=rand(0,0.8);d.calculation=rand(0.4,1.0);d.experience=rand(1.6,2.6);}
+  else if(age<=32){for(const t of tech)d[t]=rand(0,0.45);d.mental=rand(0,0.4);d.stamina=rand(-0.7,0.1);d.calculation=rand(0.4,0.9);d.experience=rand(1.0,1.8);}
+  else if(age<=38){for(const t of tech)d[t]=rand(-0.55,0.05);d.mental=rand(-0.1,0.35);d.stamina=rand(-1.8,-0.7);d.calculation=rand(0.5,1.1);d.experience=rand(0.8,1.5);}
+  else if(age<=45){for(const t of tech)d[t]=rand(-1.3,-0.4);d.mental=rand(-0.35,0.2);d.stamina=rand(-2.8,-1.4);d.calculation=rand(0.2,0.8);d.experience=rand(0.4,1.0);}
+  else{for(const t of tech)d[t]=rand(-1.8,-0.8);d.mental=rand(-0.5,0.1);d.stamina=rand(-3.2,-1.8);d.calculation=rand(0,0.5);d.experience=rand(0.2,0.7);}
+  if(hasSpecial(s,"ironman"))d.stamina*=0.5;
+  if(hasSpecial(s,"glass")&&d.stamina<0)d.stamina*=1.4;
+  for(const k in d)s[k]=clamp(Math.round((s[k]+d[k])*10)/10,0,100);
+}
+
+/* ---------- 選択肢イベント（リスク/リターン・2〜3年に1回） ----------
+   opt.ev / opt.downside はシミュレーション時の「上手い選択」判定用。
+   gamble は成功率が関連能力で変動し、成功/失敗で大きく結果が分かれる。 */
+const CHOICES=[
+ {id:"mentor",icon:"🧑‍🏫",title:"師匠選び",minAge:19,maxAge:22,
+  text:"二人の指導者から弟子入りの誘いが来た。基礎を叩き込む職人肌か、世界を知る名コーチか。",
+  options:[
+   {label:"職人肌の師匠に基礎から学ぶ",desc:"フォームと精度が安定して伸びる",hint:"安定した選択",ev:6,
+    effects:{form:[3,5],accuracy:[2,4],mental:[1,3]},resultText:"地道な基礎練習で、投げの再現性が目に見えて上がった。"},
+   {label:"世界を知る名コーチに師事する",desc:"成功すれば一気に化ける。合わなければ時間を浪費する",hint:"試合勘が高いほど成功しやすい",ev:11,downside:7,
+    gamble:{base:0.52,stat:"experience",statLabel:"試合勘",
+     success:{text:"名コーチの指導がはまり、世界で戦う感覚を掴んだ！",effects:{experience:[5,8],accuracy:[3,5],mental:[2,4],momentum:2},gainSpecial:"blue"},
+     fail:{text:"指導方針が合わず、半年を無駄にしてしまった。",effects:{mental:[-4,-2],accuracy:[-2,-1],momentum:-2}}}}]},
+ {id:"overseas",icon:"✈️",title:"海外挑戦の決断",minAge:20,maxAge:24,cond:s=>!s.flags.overseas,
+  text:"海外リーグから誘いが来た。言葉も環境も違う地へ飛び込むか、国内で堅実に積み上げるか。",
+  options:[
+   {label:"海外リーグに挑戦する",desc:"成功すれば大きく伸びる。失敗すればホームシックとスランプ",hint:"メンタルが高いほど成功しやすい",ev:13,downside:9,
+    gamble:{base:0.50,stat:"mental",statLabel:"メンタル",
+     success:{text:"海外の強豪と揉まれ、格段に成長した！",effects:{accuracy:[3,6],experience:[4,7],money:[60,140],popularity:[4,8],momentum:3},flag:"overseas"},
+     fail:{text:"環境に馴染めず、成績も自信も落として帰国した。",effects:{mental:[-6,-3],accuracy:[-3,-1],stamina:[-6,-3],momentum:-3},flag:"overseas"}}},
+   {label:"国内で堅実に積み上げる",desc:"安定した環境で基礎を固める",hint:"安定した選択",ev:6,
+    effects:{accuracy:[1,3],form:[2,4],mental:[1,3],money:[10,30]},resultText:"国内ツアーで着実に経験を積んだ。"}]},
+ {id:"formrebuild",icon:"🔧",title:"フォーム改造",minAge:21,maxAge:30,
+  text:"コーチから大胆なフォーム改造を提案された。一時的に崩れるリスクはあるが、天井を破れるかもしれない。",
+  options:[
+   {label:"フォーム改造に踏み切る",desc:"成功すれば精度とフォームが上限突破。失敗すれば長く崩れる",hint:"フォームが高いほど成功しやすい",ev:12,downside:10,
+    gamble:{base:0.48,stat:"form",statLabel:"フォーム",
+     success:{text:"新しいフォームが完成し、グルーピングが劇的に良くなった！",effects:{accuracy:[4,7],form:[4,6],grouping:[3,5],momentum:3}},
+     fail:{text:"改造が迷走し、元の感覚まで失ってしまった。",effects:{accuracy:[-5,-3],form:[-4,-2],mental:[-3,-1],momentum:-3},gainSpecial:"red"}}},
+   {label:"今のフォームを磨き続ける",desc:"小さな改善を積み重ねる",hint:"安定した選択",ev:5,
+    effects:{form:[1,3],grouping:[1,3]},resultText:"微調整を重ね、安定感が増した。"}]},
+ {id:"rivalcamp",icon:"⚔️",title:"ライバルとの合同練習",minAge:21,maxAge:32,
+  text:"同世代のライバルから合同練習の誘い。手の内を見せることになるが、刺激は大きい。",
+  options:[
+   {label:"合同練習を受け入れる",desc:"互いに高め合えるか、手の内を読まれるか",hint:"メンタルが高いほど成功しやすい",ev:10,downside:6,
+    gamble:{base:0.55,stat:"mental",statLabel:"メンタル",
+     success:{text:"ライバルとの練習で勝負勘が研ぎ澄まされた！",effects:{experience:[3,6],mental:[3,5],accuracy:[2,4],momentum:2}},
+     fail:{text:"弱点を徹底的に研究され、対戦で苦しむようになった。",effects:{mental:[-4,-2],momentum:-2,ranking:[4,9]}}}},
+   {label:"一人で黙々と練習する",desc:"自分のペースを守る",hint:"安定した選択",ev:5,
+    effects:{accuracy:[1,3],calculation:[1,3]},resultText:"一人練習で課題と向き合った。"}]},
+ {id:"sponsor",icon:"🤝",title:"スポンサー契約の条件",minAge:22,maxAge:34,
+  text:"大手スポンサーから契約の打診。好条件だが、広告撮影やイベントで練習時間は削られる。",
+  options:[
+   {label:"好条件で契約する",desc:"収入と人気は跳ね上がるが、練習不足のリスク",hint:"体力が高いほど両立しやすい",ev:10,downside:7,
+    gamble:{base:0.55,stat:"stamina",statLabel:"体力",
+     success:{text:"スポンサーの支援で遠征も充実し、競技も上向いた！",effects:{money:[250,450],popularity:[6,11],momentum:2}},
+     fail:{text:"多忙で練習が疎かになり、成績が落ちた。",effects:{money:[200,350],popularity:[4,8],accuracy:[-4,-2],stamina:[-6,-3],momentum:-3}}}},
+   {label:"競技優先の小規模契約にする",desc:"収入は控えめだが練習時間は守れる",hint:"安定した選択",ev:6,
+    effects:{money:[60,120],accuracy:[1,3]},resultText:"練習時間を守りながら支援を受けられた。"}]},
+ {id:"連戦",icon:"🔥",title:"大会連戦への挑戦",minAge:22,maxAge:40,repeat:true,cooldown:3,
+  text:"海外ツアーを転戦すれば賞金とランキングポイントを稼げる。ただし体への負担は大きい。",
+  options:[
+   {label:"無理して連戦する",desc:"成功すればランキング急上昇。怪我のリスクも",hint:"体力が高いほど成功しやすい",ev:11,downside:9,
+    gamble:{base:0.52,stat:"stamina",statLabel:"体力",
+     success:{text:"連戦を勝ち抜き、ランキングが大きく上がった！",effects:{ranking:[-16,-8],money:[150,300],experience:[2,4],momentum:3}},
+     fail:{text:"疲労が蓄積し、肩を痛めて離脱した。",effects:{stamina:[-12,-7],accuracy:[-3,-1],ranking:[6,14],momentum:-3}}}},
+   {label:"大会を絞って調整する",desc:"体を守り、狙った大会に集中する",hint:"安定した選択",ev:5,
+    effects:{stamina:[3,6],mental:[1,3]},resultText:"万全の調整でシーズンを迎えられた。"}]},
+ {id:"customdarts",icon:"🎯",title:"マイダーツの特注",minAge:23,maxAge:36,
+  text:"職人に完全特注のバレルを依頼できる。安くはないが、自分専用の武器になるかもしれない。",
+  options:[
+   {label:"高額な特注バレルを作る",desc:"成功すればリリースとグルーピングが向上",hint:"リリースが高いほど成功しやすい",ev:9,downside:5,
+    gamble:{base:0.55,stat:"release",statLabel:"リリース",
+     success:{text:"手に吸い付くようなバレルが完成した！",effects:{release:[3,5],grouping:[3,5],accuracy:[2,3],money:[-120,-70],momentum:2}},
+     fail:{text:"しっくり来ず、結局元のダーツに戻した。",effects:{money:[-120,-70],mental:[-2,-1]}}}},
+   {label:"市販モデルを調整して使う",desc:"費用を抑えて微調整する",hint:"安定した選択",ev:4,
+    effects:{grouping:[1,2],money:[-20,-5]},resultText:"セッティングを煮詰めて手応えを得た。"}]},
+ {id:"media",icon:"📺",title:"メディア露出の誘い",minAge:25,maxAge:34,
+  text:"全国ネットの番組から密着取材のオファー。知名度は上がるが、練習時間は削られる。",
+  options:[
+   {label:"取材を受けて魅力を広める",desc:"人気と収入が伸びるが、調整不足のリスク",hint:"メンタルが高いほど成功しやすい",ev:10,downside:6,
+    gamble:{base:0.56,stat:"mental",statLabel:"メンタル",
+     success:{text:"番組が話題になり、ファンが一気に増えた！",effects:{popularity:[9,15],money:[100,220],momentum:2}},
+     fail:{text:"取材対応に追われ、大事な大会で調整不足に陥った。",effects:{popularity:[6,10],money:[60,120],accuracy:[-3,-1],stamina:[-5,-2],momentum:-2}}}},
+   {label:"競技に集中して断る",desc:"調整に集中し、技術を磨く",hint:"安定した選択",ev:6,
+    effects:{accuracy:[2,3],grouping:[1,3],mental:[1,3]},resultText:"静かな環境で技術を磨いた。"}]},
+ {id:"bigtransfer",icon:"🌍",title:"海外ビッグクラブへの移籍",minAge:25,maxAge:33,
+  text:"海外の強豪チームから移籍の打診。世界の頂点に近づくチャンスだが、競争は苛烈だ。",
+  options:[
+   {label:"移籍に挑戦する",desc:"成功すれば世界レベルへ。失敗すれば出場機会を失う",hint:"試合勘が高いほど成功しやすい",ev:13,downside:10,
+    gamble:{base:0.47,stat:"experience",statLabel:"試合勘",
+     success:{text:"強豪の中で揉まれ、世界と戦う力が身についた！",effects:{experience:[4,7],accuracy:[2,4],ranking:[-14,-7],money:[150,300],momentum:3},flag:"overseas"},
+     fail:{text:"競争に敗れ、ベンチを温める日々が続いた。",effects:{mental:[-5,-3],ranking:[8,16],momentum:-3}}}},
+   {label:"今のチームでエースとして戦う",desc:"信頼された環境で結果を出す",hint:"安定した選択",ev:6,
+    effects:{mental:[2,4],popularity:[3,6],money:[40,90]},resultText:"エースとしてチームを牽引した。"}]},
+ {id:"pain",icon:"🩹",title:"肩の痛みとの向き合い方",minAge:26,maxAge:42,repeat:true,cooldown:4,
+  text:"肩に違和感がある。大事な大会が迫る中、休養するか、痛みを押して出場するか。",
+  options:[
+   {label:"痛みを押して出場する",desc:"結果を出せば評価は上がるが、悪化のリスク",hint:"体力が高いほど成功しやすい",ev:9,downside:11,
+    gamble:{base:0.50,stat:"stamina",statLabel:"体力",
+     success:{text:"痛みを堪えて好成績を残し、評価が上がった！",effects:{ranking:[-10,-5],popularity:[4,7],money:[80,160],momentum:2}},
+     fail:{text:"肩を悪化させ、長期離脱を余儀なくされた。",effects:{stamina:[-14,-8],accuracy:[-4,-2],ranking:[10,18],momentum:-3},gainSpecial:"red"}}},
+   {label:"休養して治療に専念する",desc:"大会は逃すが、体を立て直せる",hint:"安定した選択",ev:5,
+    effects:{stamina:[5,9],ranking:[3,7]},resultText:"しっかり治して、万全の状態で戻ってきた。"}]},
+ {id:"mentalcoach",icon:"🧠",title:"メンタルコーチの起用",minAge:27,maxAge:38,
+  text:"スポーツ心理の専門家を雇うか、自分流の調整法を貫くか。",
+  options:[
+   {label:"メンタルコーチを雇う",desc:"成功すれば大舞台で崩れなくなる",hint:"メンタルが低いほど伸びしろが大きい",ev:10,downside:4,
+    gamble:{base:0.58,stat:"mental",statLabel:"メンタル",
+     success:{text:"プレッシャーとの付き合い方を身につけた！",effects:{mental:[5,8],experience:[2,4],money:[-80,-40],momentum:2},removeRed:true},
+     fail:{text:"相性が合わず、費用だけがかさんだ。",effects:{money:[-80,-40],mental:[-1,0]}}}},
+   {label:"自分流の調整法を貫く",desc:"経験を糧に自分で答えを見つける",hint:"安定した選択",ev:5,
+    effects:{mental:[1,3],experience:[1,3]},resultText:"自分のルーティンが確立してきた。"}]},
+ {id:"style",icon:"🧍",title:"プレースタイルの転換",minAge:31,maxAge:38,
+  text:"体力の衰えを感じ始めた。パワー型のまま行くか、読みと正確さの技巧派へ転換するか。",
+  options:[
+   {label:"技巧派へ転換する",desc:"成功すれば長く戦える。失敗すれば中途半端になる",hint:"計算力が高いほど成功しやすい",ev:11,downside:7,
+    gamble:{base:0.54,stat:"calculation",statLabel:"計算力",
+     success:{text:"読みのダーツが完成し、ベテランの味が出てきた！",effects:{calculation:[4,7],experience:[3,6],accuracy:[1,3],stamina:[2,5],momentum:2}},
+     fail:{text:"転換が中途半端に終わり、持ち味が薄れた。",effects:{accuracy:[-3,-1],mental:[-3,-1],momentum:-2}}}},
+   {label:"今のスタイルを貫く",desc:"自分のダーツを信じる",hint:"安定した選択",ev:6,
+    effects:{mental:[3,6],accuracy:[1,3],stamina:[-4,-1]},resultText:"貫いたスタイルにファンも沸いた。"}]},
+ {id:"junior",icon:"🌱",title:"若手の台頭",minAge:33,maxAge:42,
+  text:"才能ある若手が現れた。自分の技術を教えるか、ライバルとして突き放すか。",
+  options:[
+   {label:"若手を育てながら戦う",desc:"教えることで自分の理解も深まる",hint:"試合勘が高いほど成功しやすい",ev:9,downside:5,
+    gamble:{base:0.56,stat:"experience",statLabel:"試合勘",
+     success:{text:"教える過程で自分のダーツも洗練された！",effects:{calculation:[3,5],experience:[3,5],popularity:[4,7],momentum:2}},
+     fail:{text:"若手にあっさり追い抜かれ、焦りが生まれた。",effects:{mental:[-4,-2],ranking:[5,10],momentum:-2}}}},
+   {label:"自分の競技に集中する",desc:"まだまだ譲れない",hint:"安定した選択",ev:6,
+    effects:{accuracy:[2,3],mental:[2,4],stamina:[-3,-1]},resultText:"ベテランの意地を見せ続けた。"}]},
+ {id:"lastpush",icon:"🏁",title:"最後の挑戦",minAge:36,maxAge:45,
+  text:"キャリア終盤。体に鞭打って世界へ最後の挑戦をするか、計画的に引退へ向かうか。",
+  options:[
+   {label:"世界へ最後の挑戦をする",desc:"成功すれば有終の美。失敗すれば体が限界を迎える",hint:"メンタルが高いほど成功しやすい",ev:11,downside:9,
+    gamble:{base:0.47,stat:"mental",statLabel:"メンタル",
+     success:{text:"ベテランの意地で世界を驚かせた！",effects:{ranking:[-14,-7],popularity:[6,10],money:[120,240],momentum:3}},
+     fail:{text:"体が悲鳴を上げ、満足に投げられなくなった。",effects:{stamina:[-12,-7],accuracy:[-3,-1],momentum:-3}}}},
+   {label:"計画的に引退へ向かう",desc:"体を守りながら花道を整える",hint:"安定した選択",ev:5,
+    effects:{stamina:[3,6],popularity:[2,5],money:[30,70]},resultText:"ファンへの感謝を込めたシーズンになった。"}]},
+ {id:"shopexpand",icon:"🏪",title:"事業拡大の誘い",minAge:50,maxAge:62,retiredOnly:true,
+  text:"引退後の事業を拡大する話が来た。投資して大きくするか、堅実に守るか。",
+  options:[
+   {label:"思い切って投資する",desc:"成功すれば大きく稼げる",hint:"計算力が高いほど成功しやすい",ev:10,downside:8,
+    gamble:{base:0.52,stat:"calculation",statLabel:"計算力",
+     success:{text:"事業が軌道に乗り、収入が跳ね上がった！",effects:{money:[400,800],careerSuccess:[6,10],popularity:[3,6]}},
+     fail:{text:"投資が裏目に出て、損失を出した。",effects:{money:[-350,-150],careerSuccess:[-6,-3]}}}},
+   {label:"堅実に守る",desc:"安定した生活を続ける",hint:"安定した選択",ev:5,
+    effects:{money:[40,90],careerSuccess:[1,3]},resultText:"穏やかで安定した日々が続いた。"}]},
+ {id:"disciple",icon:"🧑‍🏫",title:"弟子の育成",minAge:52,maxAge:64,retiredOnly:true,
+  text:"才能ある若者が弟子入りを希望している。本気で育てるか、自分の時間を優先するか。",
+  options:[
+   {label:"本気で弟子を育てる",desc:"成功すれば弟子が世界で活躍する",hint:"試合勘が高いほど成功しやすい",ev:10,downside:4,
+    gamble:{base:0.56,stat:"experience",statLabel:"試合勘",
+     success:{text:"弟子が世界大会で活躍し、師匠として名を上げた！",effects:{popularity:[6,10],careerSuccess:[6,10],money:[80,180]}},
+     fail:{text:"弟子は伸び悩み、時間だけが過ぎた。",effects:{careerSuccess:[-3,-1],stamina:[-4,-2]}}}},
+   {label:"自分の時間を優先する",desc:"趣味と家族の時間を楽しむ",hint:"安定した選択",ev:5,
+    effects:{stamina:[2,5],mental:[2,4]},resultText:"充実した第二の人生を送った。"}]}
+];
+function choiceChance(s,opt){
+  if(!opt.gamble)return 1;
+  const stat=s[opt.gamble.stat]||50;
+  return clamp(opt.gamble.base+(stat-65)*0.006,0.15,0.92);
+}
+function optionValue(s,opt){
+  if(!opt.gamble)return opt.ev||0;
+  const c=choiceChance(s,opt);
+  // 世界王者という大きな upside があるため、成功時の価値を重く見る
+  return (opt.ev||0)*c*1.8-(opt.downside||0)*(1-c);
+}
+function chooseOptionIndex(s,choice){
+  const skill=(s.playerSkill&&s.playerSkill.choice)||"normal";
+  if(skill==="random")return Math.random()<0.5?0:1;
+  const vals=choice.options.map(o=>optionValue(s,o));
+  if(skill==="smart")return vals[0]>=vals[1]?0:1;
+  if(skill==="poor"){
+    // 下手な選択：成功率の低い賭けに乗り、高い賭けを見送る
+    const gi=choice.options.findIndex(o=>o.gamble);
+    if(gi>=0)return choiceChance(s,choice.options[gi])<0.54?gi:1-gi;
+    return vals[0]<=vals[1]?0:1;
+  }
+  // normal：期待値の高い方を7割で選ぶ
+  const best=vals[0]>=vals[1]?0:1;
+  return Math.random()<0.55?best:1-best;
+}
+function choiceForYear(s){
+  if(s.finished)return null;
+  if(s.retired){
+    if(s.age<(s.nextChoiceAge||0))return null;
+    const pool=CHOICES.filter(c=>c.retiredOnly&&s.age>=c.minAge&&s.age<=c.maxAge&&!s.choiceDone[c.id]);
+    return pool.length?pool[0]:null;
+  }
+  if(s.age<19||s.age>45)return null;
+  if(s.age<(s.nextChoiceAge||19))return null;
+  const pool=CHOICES.filter(c=>{
+    if(c.retiredOnly)return false;
+    if(s.age<c.minAge||s.age>c.maxAge)return false;
+    if(c.cond&&!c.cond(s))return false;
+    if(c.repeat){
+      const last=s.choiceDone[c.id];
+      if(last&&s.age-last<(c.cooldown||3))return false;
+    }else if(s.choiceDone[c.id])return false;
+    return true;
+  });
+  if(!pool.length){s.nextChoiceAge=s.age+1;return null;}
+  return pick(pool);
+}
+
+/* ---------- 1年のシミュレーション ---------- */
+function pickLifeEvent(s){
+  const pool=LIFE_EVENTS.filter(e=>{
+    if(s.age<e.minAge||s.age>e.maxAge)return false;
+    if(e.career&&!(s.career&&e.career.includes(s.career)))return false;
+    if(e.cat==="career"&&!s.retired)return false;
+    if(s.retired&&["training","overseas"].includes(e.cat))return false;
+    if(e.cond&&!e.cond(s))return false;
+    return true;
+  });
+  if(!pool.length)return null;
+  let items=pool.map(e=>({e,weight:e.weight}));
+  if(hasSpecial(s,"slumpbody"))items.forEach(x=>{if(x.e.cat==="trouble")x.weight*=1.7;});
+  return weightedPick(items).e;
+}
+function applyLifeEvent(s,ev,events){
+  const applied=applyEffects(s,ev.effects,ev.cat);
+  if(ev.flag==="married")s.married=true;
+  if(ev.flag==="child")s.children++;
+  if(ev.flag)s.flags[ev.flag]=true;
+  events.push({icon:ev.icon,title:ev.title,text:ev.text,effects:effectsText(applied),
+    tone:ev.cat==="trouble"?"bad":(["form","money","career"].includes(ev.cat)?"good":"")});
+  addTimeline(s,`${ev.icon} ${ev.title}：${ev.text}`);
+}
+function simulateSeason(s,interactive){
+  const events=[];
+  const age=s.age;
+  if(!s.retired){
+    if([26,34,42].includes(age)){
+      s.eraLevel=rand(-3,3.5);
+      if(s.eraLevel>=2.8){
+        events.push({icon:"⚔️",title:"黄金世代の台頭",text:"世界に天才たちが同時多発的に現れた。勝つのが一段と難しくなる時代だ。",effects:[],tone:"bad"});
+        addTimeline(s,"⚔️ 黄金世代が台頭し、世界のレベルが上がった。");
+      }else if(s.eraLevel<=-1){
+        events.push({icon:"🍃",title:"世代交代の谷間",text:"強豪たちが次々と引退し、頂点への道が少し開けた。",effects:[],tone:"good"});
+        addTimeline(s,"🍃 世代交代の谷間で、世界王座が近づいた。");
+      }
+    }
+    ageCurve(s);
+    const perf=performance(s,false)+gauss()*4.5;
+    // ランキング
+    const target=clamp(Math.round(152-(perf-50)*3.3+gauss()*7),1,190);
+    s.ranking=clamp(Math.round(s.ranking*0.45+target*0.55),1,200);
+    s.bestRank=Math.min(s.bestRank,s.ranking);
+    // ツアー優勝
+    const pWin=clamp((perf-71)/62,0.008,0.40);
+    let wins=0;
+    for(let i=0;i<6;i++)if(Math.random()<pWin)wins++;
+    s.wins+=wins;
+    if(wins>0&&s.firstWinAge===null)s.firstWinAge=age;
+    // 怪我
+    let injuryP=0.07+(age>35?0.05:0)+(s.stamina<35?0.07:0);
+    if(hasSpecial(s,"ironman"))injuryP*=0.45;
+    if(hasSpecial(s,"glass"))injuryP*=1.8;
+    const injured=Math.random()<injuryP;
+    if(injured){
+      const applied=applyEffects(s,{stamina:[-12,-6],accuracy:[-3,-1]},"trouble");
+      events.push({icon:"🤕",title:"怪我で離脱",text:"肩を痛め、数か月の離脱を余儀なくされた。",effects:effectsText(applied),tone:"bad"});
+      addTimeline(s,"🤕 怪我で離脱した。");
+      s.ranking=clamp(s.ranking+randInt(4,14),1,200);
+    }
+    // 賞金・収入
+    let prize=wins*randInt(70,130)+Math.max(0,80-s.ranking)*rand(2.0,4.5)+s.popularity*rand(1.0,2.6);
+    if(s.flags.overseas)prize*=1.25;
+    prize=Math.round(prize);
+    s.money+=prize;s.totalPrize+=prize;
+    const living=randInt(170,280);
+    s.money=Math.max(0,s.money-living);
+    // 人気変動
+    let popDelta=wins*rand(1,2.5)+(s.ranking<=10?rand(2,5):s.ranking<=30?rand(0,2):rand(-2,0));
+    if(hasSpecial(s,"star")&&popDelta>0)popDelta*=1.5;
+    s.popularity=clamp(Math.round((s.popularity+popDelta)*10)/10,0,100);
+    const resultText=wins>0?`ツアー${wins}勝を挙げ、世界ランキング${s.ranking}位。年間収入は${fmtMoney(prize)}。`
+      :`優勝には届かず、世界ランキング${s.ranking}位。年間収入は${fmtMoney(prize)}。`;
+    events.unshift({icon:wins>0?"🏆":"🎯",title:`${age}歳シーズン`,text:resultText,effects:[],tone:wins>0?"good":""});
+    addTimeline(s,`🎯 ${age}歳：${resultText}`);
+    // 世界選手権
+    const wperf=performance(s,true)+gauss()*4;
+    let finalP=0;
+    if(s.ranking<=40&&!injured)finalP=clamp((wperf-72)/28,0.015,0.52);
+    if(Math.random()<finalP){
+      s.worldFinals++;
+      if(interactive){
+        s.pending={type:"minigame",kind:"world",age,events};
+        return{events,pending:s.pending};
+      }
+      const score=autoMiniScore(s,true);
+      resolveWorldFinal(s,score,events);
+    }else if(!injured&&age<=45&&s.ranking<=85&&age-(s.lastKeyAge||0)>=3&&Math.random()<0.70){
+      // 年1回程度の節目：グランドマスターズ決勝（ミニゲーム）
+      s.lastKeyAge=age;
+      if(interactive){
+        s.pending={type:"minigame",kind:"key",age,events};
+        return{events,pending:s.pending};
+      }
+      resolveKeyTournament(s,autoMiniScore(s,false),events);
+    }else if(s.ranking<=16&&Math.random()<0.5){
+      events.push({icon:"🌍",title:"世界選手権ベスト16",text:"世界選手権でベスト16まで進んだ。頂点はもう少し先だ。",effects:[],tone:""});
+      addTimeline(s,"🌍 世界選手権ベスト16。");
+      const p=randInt(60,140);s.money+=p;s.totalPrize+=p;
+    }
+  }else{
+    // セカンドキャリア
+    const c=careerById(s.career);
+    const apt=c?c.apt(s):40;
+    const growth=clamp((apt-72)/20+gauss()*1.2,-2,1.7);
+    s.careerSuccess=clamp(Math.round((s.careerSuccess+growth)*10)/10,0,100);
+    let income=Math.round((c?c.base:250)*0.82*(0.5+s.careerSuccess/130)*rand(0.85,1.2));
+    if(hasSpecial(s,"wasteful"))income=Math.round(income*0.85);
+    s.money+=income;s.careerIncome+=income;
+    s.money=Math.max(0,s.money-randInt(210,330));
+    ageCurve(s);
+    if(age===60&&!s.hallOfFame&&(s.worldTitles>=3||s.wins>=38||(s.bestRank<=1&&s.wins>=22))){
+      s.hallOfFame=true;
+      events.push({icon:"🏆",title:"殿堂入り決定",text:"長年の功績が称えられ、ダーツ殿堂入りが決まった。",effects:[],tone:"good"});
+      addTimeline(s,"🏆 ダーツ殿堂入りが決まった。");
+    }
+    events.unshift({icon:c?c.icon:"💼",title:`${age}歳・${c?c.name:"セカンドキャリア"}`,
+      text:`${c?c.name:"仕事"}として${s.careerSuccess>=70?"大きな成功を収めている":s.careerSuccess>=45?"順調に歩んでいる":"試行錯誤の日々だ"}。年間収入は${fmtMoney(income)}。`,
+      effects:[],tone:s.careerSuccess>=60?"good":""});
+    addTimeline(s,`${c?c.icon:"💼"} ${age}歳：${c?c.name:""}として活動。年間収入${fmtMoney(income)}。`);
+  }
+  // ランダムイベント1〜2件
+  const n=Math.random()<0.55?2:1;
+  for(let i=0;i<n;i++){
+    const ev=pickLifeEvent(s);
+    if(ev)applyLifeEvent(s,ev,events);
+  }
+  return{events,pending:null};
+}
+function recordMini(s,score){
+  if(!s.miniStats)s.miniStats={plays:0,best:0,over150:0,perfect:0};
+  s.miniStats.plays++;
+  s.miniStats.best=Math.max(s.miniStats.best,score);
+  if(score>=150)s.miniStats.over150++;
+  if(score>=180)s.miniStats.perfect++;
+}
+/* 自動ミニゲーム得点：タイミングの上手さ（playerSkill.mini）が主役、能力は補助 */
+function autoMiniScore(s,world){
+  const perf=performance(s,world);
+  const skill=(s.playerSkill&&s.playerSkill.mini)||"normal";
+  const offset=skill==="skilled"?12:skill==="poor"?-14:0;
+  const mean=72+(perf-70)*1.25+offset;
+  return clamp(Math.round(mean+gauss()*15),0,180);
+}
+function worldWinThreshold(s){
+  let t=114+(DIFFICULTY[s.difficulty]||DIFFICULTY.normal).threshold;
+  if(hasSpecial(s,"clutch"))t-=8;
+  if(hasSpecial(s,"pressure"))t+=8;
+  if(hasSpecial(s,"leftykiller"))t-=3;
+  return t;
+}
+function keyThreshold(s){
+  let t=101+(DIFFICULTY[s.difficulty]||DIFFICULTY.normal).rival*2+(s.eraLevel||0)*1.5;
+  if(hasSpecial(s,"leftykiller"))t-=4;
+  if(hasSpecial(s,"stagefright"))t+=4;
+  return Math.round(clamp(t,90,114));
+}
+function resolveKeyTournament(s,score,events){
+  recordMini(s,score);
+  const threshold=keyThreshold(s);
+  if(score>=threshold){
+    s.keyWins=(s.keyWins||0)+1;
+    s.wins++;
+    if(s.firstWinAge===null)s.firstWinAge=s.age;
+    const prize=Math.round(rand(300,620));
+    s.money+=prize;s.totalPrize+=prize;
+    s.ranking=clamp(s.ranking-randInt(6,12),1,200);s.bestRank=Math.min(s.bestRank,s.ranking);
+    s.popularity=clamp(s.popularity+rand(4,8),0,100);
+    s.experience=clamp(s.experience+rand(1,3),0,100);
+    s.momentum=clamp((s.momentum||0)+2.2,-8,8);
+    events.push({icon:"🏟️",title:"グランドマスターズ優勝！",text:`決勝で${score}点を叩き出し、格上を破って優勝。ランキングが大きく上がり、勢いがついた。賞金${fmtMoney(prize)}。`,effects:[],tone:"good"});
+    addTimeline(s,`🏟️ ${s.age}歳：グランドマスターズで優勝（${score}点）。`);
+    return true;
+  }
+  if(score>=threshold-18){
+    const prize=randInt(90,200);
+    s.money+=prize;s.totalPrize+=prize;
+    s.ranking=clamp(s.ranking-randInt(3,7),1,200);s.bestRank=Math.min(s.bestRank,s.ranking);
+    s.momentum=clamp((s.momentum||0)+1.2,-8,8);
+    events.push({icon:"🏟️",title:"グランドマスターズ準優勝",text:`決勝で${score}点。あと一歩だったが、評価は上がった。賞金${fmtMoney(prize)}。`,effects:[],tone:""});
+    addTimeline(s,`🏟️ ${s.age}歳：グランドマスターズ準優勝（${score}点）。`);
+    return false;
+  }
+  s.ranking=clamp(s.ranking+randInt(4,8),1,200);
+  s.popularity=clamp(s.popularity-rand(2,5),0,100);
+  s.mental=clamp(s.mental-rand(1,3),0,100);
+  s.momentum=clamp((s.momentum||0)-2,-8,8);
+  events.push({icon:"💥",title:"グランドマスターズ大敗",text:`決勝で${score}点と大崩れ。ランキングも勢いも大きく落とした。`,effects:[],tone:"bad"});
+  addTimeline(s,`💥 ${s.age}歳：グランドマスターズ決勝で大敗（${score}点）。`);
+  return false;
+}
+function resolveWorldFinal(s,score,events){
+  recordMini(s,score);
+  const threshold=worldWinThreshold(s);
+  if(score>=threshold){
+    s.worldTitles++;
+    s.titleAges.push(s.age);
+    if(s.firstTitleAge===null)s.firstTitleAge=s.age;
+    const prize=Math.round(rand(700,1200)*(hasSpecial(s,"overseas")?1.2:1));
+    s.money+=prize;s.totalPrize+=prize;
+    s.ranking=Math.min(s.ranking,randInt(1,4));s.bestRank=Math.min(s.bestRank,s.ranking);
+    s.popularity=clamp(s.popularity+rand(6,12),0,100);
+    s.momentum=clamp((s.momentum||0)+4,-8,8);
+    events.push({icon:"👑",title:"世界選手権優勝！",text:`決勝で${score}点を叩き出し、世界王者の座に輝いた。賞金${fmtMoney(prize)}。`,effects:[],tone:"good"});
+    addTimeline(s,`👑 ${s.age}歳：世界選手権で優勝し、世界王者になった！`);
+    return true;
+  }
+  const prize=randInt(220,420);
+  s.money+=prize;s.totalPrize+=prize;
+  s.popularity=clamp(s.popularity+rand(2,5),0,100);
+  if(score<threshold-35){
+    s.ranking=clamp(s.ranking+randInt(3,8),1,200);
+    s.momentum=clamp((s.momentum||0)-2.5,-8,8);
+    events.push({icon:"🥈",title:"世界選手権準優勝",text:`決勝で${score}点と力が出せず、完敗だった。賞金${fmtMoney(prize)}。`,effects:[],tone:"bad"});
+  }else{
+    s.momentum=clamp((s.momentum||0)+1,-8,8);
+    events.push({icon:"🥈",title:"世界選手権準優勝",text:`決勝で${score}点。あと一歩で世界王者に届かなかった。賞金${fmtMoney(prize)}。`,effects:[],tone:""});
+  }
+  addTimeline(s,`🥈 ${s.age}歳：世界選手権準優勝。`);
+  return false;
+}
+function finalizeYear(s,events){
+  s.lastYearEvents=events;
+  s.momentum=clamp(Math.round((s.momentum||0)*0.55*10)/10,-8,8);
+  s.maxMoney=Math.max(s.maxMoney||0,s.money);
+  if(s.age>=65){
+    s.age=65;finishLife(s);return;
+  }
+  s.age++;
+  // 引退判定（次のシーズン前）
+  if(!s.retired){
+    const perf=performance(s,false);
+    const forced=s.age>=49||(s.age>=38&&s.stamina<=3);
+    const eligible=s.age>=37&&(perf<66||s.stamina<30||s.age>=44);
+    if(forced||eligible){
+      s.pending={type:"retire",forced,perf:Math.round(perf)};
+    }
+  }
+}
+function advanceYear(s,interactive){
+  if(s.finished||s.phase!=="life")return{events:[],pending:s.pending};
+  if(s.pending)return{events:s.lastYearEvents,pending:s.pending};
+  const choice=choiceForYear(s);
+  if(choice&&interactive){
+    s.pending={type:"choice",choice};
+    return{events:[],pending:s.pending};
+  }
+  if(choice&&!interactive){
+    resolveChoice(s,choice,chooseOptionIndex(s,choice));
+  }
+  const res=simulateSeason(s,interactive);
+  if(res.pending)return res;
+  finalizeYear(s,res.events);
+  return{events:res.events,pending:s.pending};
+}
+function resolveChoice(s,choice,idx){
+  const opt=choice.options[idx];
+  if(choice.repeat)s.choiceDone[choice.id]=s.age;
+  else s.choiceDone[choice.id]=true;
+  s.lastChoiceAge=s.age;
+  s.nextChoiceAge=s.age+randInt(2,3);
+  if(!s.choiceStats)s.choiceStats={taken:0,success:0,fail:0};
+  s.choiceStats.taken++;
+  let outcome=null,success=true,chance=null;
+  if(opt.gamble){
+    chance=choiceChance(s,opt);
+    success=Math.random()<chance;
+    outcome=success?opt.gamble.success:opt.gamble.fail;
+    if(success)s.choiceStats.success++;else s.choiceStats.fail++;
+  }
+  const rawEffects=(outcome&&outcome.effects)||opt.effects||{};
+  // 安全策の伸びは控えめに、賭け成功の伸びは大きく、失敗はそのまま痛い
+  const abilityKeys=["accuracy","mental","stamina","grouping","calculation","release","experience","form"];
+  const scale=opt.gamble?(success?1.1:0.95):0.5;
+  const effects={};
+  for(const k in rawEffects){
+    const v=rawEffects[k];
+    if(abilityKeys.includes(k)){
+      effects[k]=Array.isArray(v)?[Math.round(v[0]*scale),Math.round(v[1]*scale)]:Math.round(v*scale);
+    }else effects[k]=v;
+  }
+  const applied=applyEffects(s,effects,"choice");
+  const flag=(outcome&&outcome.flag)||opt.flag;
+  if(flag)s.flags[flag]=true;
+  let specialGained=null,specialRemoved=null;
+  const gain=(outcome&&outcome.gainSpecial)||opt.gainSpecial;
+  if(gain){
+    if(gain==="red"&&s.flags.amulet){s.flags.amulet=false;s.flags.amuletUsed=true;}
+    else{
+      const pool=SPECIALS.filter(x=>x.rarity===gain&&!s.specials.includes(x.id));
+      if(pool.length){const sp=pick(pool);s.specials.push(sp.id);recordSpecialSeen(sp.id);specialGained=sp;}
+    }
+  }
+  if(outcome&&outcome.removeRed){
+    const reds=s.specials.filter(id=>specialById(id).rarity==="red");
+    if(reds.length){
+      const id=pick(reds);
+      s.specials=s.specials.filter(x=>x!==id);
+      specialRemoved=specialById(id);
+    }
+  }
+  const text=(outcome&&outcome.text)||opt.resultText||(opt.label+"を選んだ。");
+  addTimeline(s,`${choice.icon} ${choice.title}：「${opt.label}」を選んだ。${text}`);
+  return{applied,opt,success,chance,text,specialGained,specialRemoved};
+}
+function doRetire(s){
+  s.retired=true;s.retireAge=s.age;
+  s.nextChoiceAge=s.age+randInt(3,5);
+  addTimeline(s,`🎯 ${s.age}歳で現役を引退した。通算${s.wins}勝、世界王者${s.worldTitles}回。`);
+  s.pending={type:"career"};
+}
+function chooseCareer(s,careerId){
+  s.career=careerId;
+  const c=careerById(careerId);
+  s.careerSuccess=clamp(Math.round(c.apt(s)*0.42),5,70);
+  addTimeline(s,`${c.icon} セカンドキャリアとして「${c.name}」の道を選んだ。`);
+  s.pending=null;
+}
+function lifeTitle(s){
+  if(s.worldTitles>=5)return"👑 レジェンド";
+  if(s.worldTitles>=1&&s.careerSuccess>=65)return"🌟 王者にして成功者";
+  if(s.worldTitles>=1)return"🏆 世界王者";
+  if(s.hallOfFame)return"🏛️ 殿堂入りプレイヤー";
+  if(s.wins>=18)return"🎯 勝負師";
+  if(s.careerSuccess>=78)return"💼 セカンドキャリアの成功者";
+  if(s.popularity>=78)return"🎢 波乱万丈の人気者";
+  if(s.bestRank<=10)return"🔥 世界のトッププレイヤー";
+  return"🧑‍🏫 職人肌のベテラン";
+}
+function finishLife(s){
+  s.finished=true;s.phase="ending";s.title=lifeTitle(s);
+  s.maxMoney=Math.max(s.maxMoney||0,s.money);
+  finalizeMeta(s);
+  addTimeline(s,`🎂 65歳。称号「${s.title}」として人生を振り返る。`);
+}
+/* 検証用：1人生を自動で最後まで進める */
+function simulateFullLife(opts){
+  const s=createState(opts);
+  while(s.phase==="training")doTrainingSpin(s);
+  s.phase="life";s.age=18;
+  let guard=0;
+  while(!s.finished&&guard++<300){
+    if(s.pending){
+      const p=s.pending;
+      if(p.type==="choice"){s.pending=null;resolveChoice(s,p.choice,chooseOptionIndex(s,p.choice));}
+      else if(p.type==="minigame"){
+        const ev=p.events;s.pending=null;
+        if(p.kind==="world")resolveWorldFinal(s,autoMiniScore(s,true),ev);
+        else resolveKeyTournament(s,autoMiniScore(s,false),ev);
+        finalizeYear(s,ev);
+      }
+      else if(p.type==="retire"){
+        s.pending=null;
+        const retireNow=p.forced||Math.random()<clamp(0.35+(s.age-37)*0.09,0.35,0.95);
+        if(retireNow)doRetire(s);
+      }
+      else if(p.type==="career"){
+        const ranked=[...CAREERS].sort((a,b)=>b.apt(s)-a.apt(s));
+        chooseCareer(s,(Math.random()<0.7?ranked[0]:pick(ranked.slice(0,3))).id);
+      }
+      continue;
+    }
+    advanceYear(s,false);
+  }
+  return s;
+}
+
+
+/* ============================================================
+   周回メタシステム（実績・図鑑・ショップ・名鑑）
+   ============================================================ */
+const META_KEY="dartsLifeMeta1";
+function defaultMeta(){
+  return{points:0,lives:0,achievements:{},specialsSeen:{},titles:{},careersDone:{},
+    players:[],inventory:{},stats:{titles:0,wins:0},best:null};
+}
+function loadMeta(){
+  try{
+    if(typeof localStorage==="undefined")return defaultMeta();
+    const m=JSON.parse(localStorage.getItem(META_KEY)||"null");
+    return m?Object.assign(defaultMeta(),m):defaultMeta();
+  }catch(e){return defaultMeta();}
+}
+let meta=loadMeta();
+function saveMeta(){
+  try{if(typeof localStorage!=="undefined")localStorage.setItem(META_KEY,JSON.stringify(meta));}catch(e){}
+}
+function recordSpecialSeen(id){
+  if(!meta.specialsSeen[id]){meta.specialsSeen[id]=1;saveMeta();}
+}
+const SHOP_ITEMS=[
+  {id:"boost",icon:"💪",name:"初期能力アップ",desc:"育成開始時に全能力+1",cost:400},
+  {id:"talent",icon:"🌱",name:"才能開花",desc:"才能係数が4%アップし、育成で伸びやすくなる",cost:700},
+  {id:"reroll",icon:"🎲",name:"リロール券",desc:"育成スロットを1回だけ振り直せる",cost:250},
+  {id:"specialTicket",icon:"🎫",name:"特能確定券",desc:"育成開始時に金特10%／青特90%を1つ獲得",cost:900},
+  {id:"extraSpin",icon:"🎰",name:"育成延長",desc:"育成スロットが+1回になる",cost:1200},
+  {id:"amulet",icon:"🧿",name:"厄除けのお守り",desc:"赤特を1回だけ無効化する",cost:350},
+  {id:"moneyUp",icon:"💰",name:"スポンサー前金",desc:"初期資金+500万円",cost:200},
+  {id:"popUp",icon:"⭐",name:"地元の期待",desc:"初期人気+12",cost:200}
+];
+const ALL_TITLES=["👑 レジェンド","🌟 王者にして成功者","🏆 世界王者","🏛️ 殿堂入りプレイヤー",
+  "🎯 勝負師","💼 セカンドキャリアの成功者","🎢 波乱万丈の人気者","🔥 世界のトッププレイヤー","🧑‍🏫 職人肌のベテラン"];
+function hasConsecutive(ages,n){
+  const set=new Set(ages);
+  return ages.some(a=>{for(let i=1;i<n;i++)if(!set.has(a+i))return false;return true;});
+}
+const redCount=s=>s.specials.filter(id=>specialById(id).rarity==="red").length;
+const goldCount=s=>s.specials.filter(id=>specialById(id).rarity==="gold").length;
+const ACHIEVEMENTS=[
+  {id:"first_win",icon:"🏆",name:"初優勝",desc:"ツアーで初優勝する",points:50,check:s=>s.wins>=1},
+  {id:"wins10",icon:"🏆",name:"二桁勝利",desc:"ツアー通算10勝",points:100,check:s=>s.wins>=10},
+  {id:"wins25",icon:"🏆",name:"常勝将軍",desc:"ツアー通算25勝",points:250,check:s=>s.wins>=25},
+  {id:"wins40",icon:"👑",name:"勝利の化身",desc:"ツアー通算40勝",points:500,check:s=>s.wins>=40},
+  {id:"first_final",icon:"🥈",name:"世界の頂へ挑戦",desc:"世界選手権決勝に進出する",points:100,check:s=>s.worldFinals>=1},
+  {id:"world_champ",icon:"👑",name:"世界王者",desc:"世界選手権で優勝する",points:500,check:s=>s.worldTitles>=1},
+  {id:"world2",icon:"👑",name:"二度目の戴冠",desc:"世界王者2回",points:700,check:s=>s.worldTitles>=2},
+  {id:"world3",icon:"👑",name:"王朝の礎",desc:"世界王者3回",points:1000,check:s=>s.worldTitles>=3},
+  {id:"world5",icon:"🌟",name:"レジェンドの証明",desc:"世界王者5回",points:2000,check:s=>s.worldTitles>=5},
+  {id:"repeat",icon:"🔥",name:"連覇",desc:"世界選手権を2年連続で制する",points:800,check:s=>hasConsecutive(s.titleAges,2)},
+  {id:"threepeat",icon:"🔥",name:"3連覇",desc:"世界選手権を3年連続で制する",points:2000,check:s=>hasConsecutive(s.titleAges,3)},
+  {id:"young_champ",icon:"🌱",name:"若き王者",desc:"25歳以下で世界王者になる",points:800,check:s=>s.firstTitleAge!==null&&s.firstTitleAge<=25},
+  {id:"old_champ",icon:"🦉",name:"遅咲きの王者",desc:"35歳以降に初めて世界王者になる",points:1000,check:s=>s.firstTitleAge!==null&&s.firstTitleAge>=35},
+  {id:"rank1",icon:"🌍",name:"世界ランク1位",desc:"最高ランキング1位に到達する",points:400,check:s=>s.bestRank<=1},
+  {id:"rank10",icon:"🌍",name:"世界のトップ10",desc:"最高ランキング10位以内",points:150,check:s=>s.bestRank<=10},
+  {id:"gradeS",icon:"💎",name:"S級逸材",desc:"育成でS級評価を獲得する",points:300,check:s=>s.grade==="S"},
+  {id:"gradeA",icon:"💎",name:"有望株",desc:"育成でA級以上の評価を獲得する",points:100,check:s=>["S","A"].includes(s.grade)},
+  {id:"specials5",icon:"✨",name:"特能コレクター",desc:"特能を5個同時に所持する",points:300,check:s=>s.specials.length>=5},
+  {id:"gold2",icon:"🌟",name:"金特ダブル",desc:"金特を2個同時に所持する",points:500,check:s=>goldCount(s)>=2},
+  {id:"red_champ",icon:"🎢",name:"逆境の王者",desc:"赤特を3個持ったまま世界王者になる",points:1500,check:s=>redCount(s)>=3&&s.worldTitles>=1},
+  {id:"red3",icon:"😱",name:"不運の星の下に",desc:"赤特を3個同時に所持する",points:200,check:s=>redCount(s)>=3},
+  {id:"dex_half",icon:"📖",name:"特能図鑑・半分",desc:"特能図鑑を50%以上埋める",points:400,check:(s,m)=>Object.keys(m.specialsSeen).length>=13},
+  {id:"dex_full",icon:"📚",name:"特能図鑑コンプリート",desc:"全25種の特能を獲得したことがある",points:2000,check:(s,m)=>Object.keys(m.specialsSeen).length>=25},
+  {id:"long_career",icon:"🎯",name:"40歳まで現役",desc:"40歳以上まで現役を続ける",points:200,check:s=>(s.retireAge||0)>=40},
+  {id:"iron_career",icon:"🦾",name:"45歳まで現役",desc:"45歳以上まで現役を続ける",points:600,check:s=>(s.retireAge||0)>=45},
+  {id:"rich",icon:"💰",name:"資産5,000万円",desc:"資産が5,000万円に到達する",points:200,check:s=>(s.maxMoney||0)>=5000},
+  {id:"rich2",icon:"🏦",name:"資産1億円",desc:"資産が1億円に到達する",points:600,check:s=>(s.maxMoney||0)>=10000},
+  {id:"hall",icon:"🏛️",name:"殿堂入り",desc:"ダーツ殿堂入りを果たす",points:1000,check:s=>s.hallOfFame},
+  {id:"career80",icon:"💼",name:"第二の人生の大成功",desc:"セカンドキャリア成功度80以上",points:400,check:s=>s.careerSuccess>=80},
+  {id:"careers_all",icon:"🗂️",name:"人生いろいろ",desc:"セカンドキャリア全6種を経験する",points:1000,check:(s,m)=>Object.keys(m.careersDone).length>=6},
+  {id:"titles5",icon:"🎭",name:"称号コレクター",desc:"エンディング称号を5種類集める",points:600,check:(s,m)=>Object.keys(m.titles).length>=5},
+  {id:"titles_all",icon:"🎭",name:"称号コンプリート",desc:"エンディング称号を全9種類集める",points:2000,check:(s,m)=>Object.keys(m.titles).length>=9},
+  {id:"hard_champ",icon:"🔥",name:"ハードの王者",desc:"ハード以上で世界王者になる",points:1000,check:s=>s.difficulty!=="normal"&&s.worldTitles>=1},
+  {id:"legend_champ",icon:"👑",name:"レジェンドの王者",desc:"レジェンド難易度で世界王者になる",points:2500,check:s=>s.difficulty==="legend"&&s.worldTitles>=1},
+  {id:"lives5",icon:"🔄",name:"5つの人生",desc:"人生を5回完走する",points:300,check:(s,m)=>m.lives>=5},
+  {id:"lives10",icon:"🔄",name:"10の人生",desc:"人生を10回完走する",points:800,check:(s,m)=>m.lives>=10},
+  {id:"total_titles5",icon:"👑",name:"通算5冠",desc:"全人生通算で世界王者5回",points:1000,check:(s,m)=>m.stats.titles>=5},
+  {id:"married",icon:"❤️",name:"家庭円満",desc:"結婚して子どもに恵まれる",points:100,check:s=>s.married&&s.children>=1},
+  {id:"pop90",icon:"⭐",name:"国民的スター",desc:"人気が90に到達する",points:400,check:s=>s.popularity>=90},
+  {id:"mini150",icon:"🎯",name:"神がかりの3投",desc:"ミニゲームで150点以上を記録する",points:400,check:s=>(s.miniStats&&s.miniStats.best>=150)},
+  {id:"mini180",icon:"💯",name:"パーフェクト180",desc:"ミニゲームで180点を記録する",points:1500,check:s=>(s.miniStats&&s.miniStats.perfect>=1)},
+  {id:"key5",icon:"🏟️",name:"大舞台の鬼",desc:"グランドマスターズで通算5回優勝する",points:600,check:s=>(s.keyWins||0)>=5},
+  {id:"comeback",icon:"🔥",name:"下剋上の王者",desc:"育成C級以下から世界王者になる",points:1500,check:s=>["C","D"].includes(s.grade)&&s.worldTitles>=1},
+  {id:"choice_master",icon:"🧭",name:"人生の名采配",desc:"人生の分岐で賭けに8回成功する",points:600,check:s=>(s.choiceStats&&s.choiceStats.success>=8)},
+  {id:"giant_killer",icon:"⚔️",name:"ジャイアントキリング",desc:"グランドマスターズ3勝かつ最高ランキング10位以内",points:800,check:s=>(s.keyWins||0)>=3&&s.bestRank<=10}
+];
+function lifePoints(s){
+  let p=100+s.worldTitles*300+s.wins*8+s.worldFinals*40+(s.keyWins||0)*30+Math.round(s.careerSuccess*2);
+  p+=Math.max(0,60-s.bestRank)*4;
+  if(s.hallOfFame)p+=500;
+  p=Math.round(p*(DIFFICULTY[s.difficulty]||DIFFICULTY.normal).reward);
+  return p;
+}
+function finalizeMeta(s){
+  if(s.metaSaved)return;
+  s.metaSaved=true;
+  meta.lives++;
+  meta.stats.titles+=s.worldTitles;
+  meta.stats.wins+=s.wins;
+  for(const id of s.specials)meta.specialsSeen[id]=1;
+  if(s.title)meta.titles[s.title]=(meta.titles[s.title]||0)+1;
+  if(s.career)meta.careersDone[s.career]=(meta.careersDone[s.career]||0)+1;
+  meta.players.unshift({name:s.name,title:s.title,worldTitles:s.worldTitles,wins:s.wins,
+    bestRank:s.bestRank,retireAge:s.retireAge,career:s.career,difficulty:s.difficulty,
+    hallOfFame:s.hallOfFame,money:s.money});
+  meta.players=meta.players.slice(0,30);
+  const score=s.worldTitles*1000+s.wins*10+s.careerSuccess;
+  if(!meta.best||score>meta.best.score){
+    meta.best={score,title:s.title,worldTitles:s.worldTitles,wins:s.wins,bestRank:s.bestRank,
+      totalPrize:s.totalPrize,careerSuccess:Math.round(s.careerSuccess)};
+  }
+  const newly=[];
+  let achPoints=0;
+  for(const a of ACHIEVEMENTS){
+    if(!meta.achievements[a.id]&&a.check(s,meta)){
+      meta.achievements[a.id]=1;newly.push(a);achPoints+=a.points;
+    }
+  }
+  s.newAchievements=newly;
+  s.pointsEarned=lifePoints(s)+achPoints;
+  meta.points+=s.pointsEarned;
+  saveMeta();
+}
+
+/* ============================================================
+   UI
+   ============================================================ */
+let state=createState();
+let busy=false,autoTimer=null,autoSpeed=1000,lastSpinInfo=null,mini=null;
+let selectedDifficulty="normal",selectedPerks={},recordView="summary",lastSnapshot=null;
+state.phase="start";
+const $=id=>document.getElementById(id);
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function confetti(){
+  const colors=["#ffd43b","#ff8fab","#69db7c","#74c0fc","#f5b301"];
+  for(let i=0;i<42;i++){
+    const d=document.createElement("div");
+    d.className="confetti";
+    d.style.left=Math.random()*100+"vw";
+    d.style.background=pick(colors);
+    d.style.animationDelay=(Math.random()*0.45)+"s";
+    document.body.appendChild(d);
+    setTimeout(()=>d.remove(),2400);
+  }
+}
+function specialChips(s){
+  if(!s.specials.length)return'<span class="small">まだ特能なし</span>';
+  return s.specials.map(id=>{const sp=specialById(id);
+    return`<span class="special ${sp.rarity}" title="${esc(sp.desc)}">${sp.icon} ${sp.name}（${RARITY_LABEL[sp.rarity]}）</span>`;}).join("");
+}
+function renderHud(){
+  const s=state;
+  const phaseLabel=s.phase==="start"?"新しい人生":s.phase==="training"?`育成中 残り${s.spinsLeft}回`
+    :s.phase==="profile"?"プロフィール"
+    :s.phase==="ending"?"65歳・エンディング"
+    :s.retired?`引退後・${careerById(s.career)?careerById(s.career).name:""}`:"現役";
+  $("hud").innerHTML=
+    `<span class="chip">🪙 <b>${meta.points.toLocaleString()}pt</b></span>`+
+    (s.phase==="start"?"":`<span class="chip">🎂 <b>${Math.floor(s.age)}歳</b></span>`)+
+    `<span class="chip">${phaseLabel}</span>`+
+    (s.phase==="life"||s.phase==="ending"?`<span class="chip">💰 <b>${fmtMoney(s.money)}</b></span>`:"")+
+    (s.phase==="life"&&!s.retired?`<span class="chip">🌍 <b>${s.ranking}位</b></span>`:"");
+  $("tabMainLabel").textContent=s.phase==="start"?"開始":s.phase==="training"?"育成":s.phase==="ending"?"結果":"人生";
+}
+function abilityRows(s){
+  return ABILITIES.map(a=>{
+    const v=Math.round(s[a.stat]);
+    return`<div class="ability"><span>${a.icon} ${a.label}</span>
+      <span class="rank-badge rank-${rankOf(v)}">${rankOf(v)}</span>
+      <span class="bar"><i style="width:${clamp(v,0,100)}%"></i></span><b>${v}</b></div>`;
+  }).join("");
+}
+function renderAbility(){
+  const s=state;
+  $("screen-ability").innerHTML=`<div class="card scroll">
+    <h2>📊 能力</h2>
+    <p class="small">総合評価 <b style="color:var(--accent);font-size:17px">${overallOf(s)}</b>
+    ${s.gradeLabel?`（${s.gradeLabel}）`:""} ／ 世界ランキング ${s.ranking}位（最高${s.bestRank}位）</p>
+    ${abilityRows(s)}
+    <h3>特殊能力（${s.specials.length}個）</h3>
+    <div>${specialChips(s)}</div>
+    ${s.specials.map(id=>{const sp=specialById(id);
+      return`<p class="small">${sp.icon} <b>${sp.name}</b>（${RARITY_LABEL[sp.rarity]}）：${esc(sp.desc)}</p>`;}).join("")}
+  </div>`;
+}
+function renderTimeline(){
+  const items=[...state.timeline].reverse();
+  $("screen-timeline").innerHTML=`<div class="card scroll">
+    <h2>📖 人生年表</h2>
+    ${items.length?items.map(t=>`<div class="timeline-item"><b>${t.age}歳</b>　${esc(t.text)}</div>`).join("")
+      :'<p class="small">まだ記録はありません。育成スロットを回そう。</p>'}
+  </div>`;
+}
+function loadBest(){
+  try{return JSON.parse(localStorage.getItem("dartsLifeBest2")||"null");}catch(e){return null;}
+}
+function saveBest(s){
+  try{
+    const prev=loadBest();
+    const score=s.worldTitles*1000+s.wins*10+s.careerSuccess;
+    if(!prev||score>prev.score){
+      localStorage.setItem("dartsLifeBest2",JSON.stringify({score,title:s.title,worldTitles:s.worldTitles,
+        wins:s.wins,bestRank:s.bestRank,totalPrize:s.totalPrize,careerSuccess:Math.round(s.careerSuccess)}));
+    }
+  }catch(e){/* localStorage不可環境では無視 */}
+}
+function numbersHtml(s){
+  return`<div class="numbers">
+    <div class="number"><span>👑 世界王者</span><b>${s.worldTitles}回</b></div>
+    <div class="number"><span>🏆 ツアー優勝</span><b>${s.wins}回</b></div>
+    <div class="number"><span>🌍 最高ランキング</span><b>${s.bestRank}位</b></div>
+    <div class="number"><span>💰 現役の総収入</span><b>${fmtMoney(s.totalPrize)}</b></div>
+    <div class="number"><span>🎯 引退年齢</span><b>${s.retireAge?s.retireAge+"歳":"現役中"}</b></div>
+    <div class="number"><span>💼 セカンドキャリア成功度</span><b>${Math.round(s.careerSuccess)}</b></div>
+    <div class="number"><span>🏦 現在の資産</span><b>${fmtMoney(s.money)}</b></div>
+    <div class="number"><span>⭐ 人気</span><b>${rankOf(s.popularity)}（${Math.round(s.popularity)}）</b></div>
+  </div>`;
+}
+
+function renderRecord(){
+  const s=state;
+  const tabs=[["summary","🏆 記録"],["achievements","🏅 実績"],["dex","📖 特能図鑑"],["titles","🎭 称号"],["players","🗂️ 名鑑"]]
+    .map(([id,label])=>`<button data-rv="${id}" class="${recordView===id?"active":""}">${label}</button>`).join("");
+  let body="";
+  if(recordView==="summary"){
+    const best=meta.best;
+    body=`${s.phase!=="start"?numbersHtml(s):""}
+      <div class="numbers">
+        <div class="number"><span>🪙 周回ポイント</span><b>${meta.points.toLocaleString()}pt</b></div>
+        <div class="number"><span>🔄 完走した人生</span><b>${meta.lives}回</b></div>
+        <div class="number"><span>🏅 実績</span><b>${Object.keys(meta.achievements).length}/${ACHIEVEMENTS.length}</b></div>
+        <div class="number"><span>📖 特能図鑑</span><b>${Object.keys(meta.specialsSeen).length}/${SPECIALS.length}</b></div>
+        <div class="number"><span>👑 通算世界王者</span><b>${meta.stats.titles}回</b></div>
+        <div class="number"><span>🏆 通算ツアー優勝</span><b>${meta.stats.wins}回</b></div>
+      </div>
+      <h3>歴代最高記録</h3>
+      ${best?`<p>${esc(best.title)}<br><span class="small">世界王者${best.worldTitles}回 ／ ツアー優勝${best.wins}回 ／ 最高${best.bestRank}位 ／ 現役総収入${fmtMoney(best.totalPrize)}</span></p>`
+        :'<p class="small">まだ記録がありません。65歳まで人生を歩むと記録されます。</p>'}
+      <button class="ghost" id="restartBtn2">最初からやり直す</button>`;
+  }else if(recordView==="achievements"){
+    body=`<p class="small">達成 ${Object.keys(meta.achievements).length}/${ACHIEVEMENTS.length}（達成で周回ポイント獲得）</p>`+
+      ACHIEVEMENTS.map(a=>{
+        const got=!!meta.achievements[a.id];
+        return`<div class="ach-item ${got?"":"locked"}"><div style="font-size:24px">${got?a.icon:"🔒"}</div>
+          <div class="grow"><div class="t">${a.name}</div><div class="x">${a.desc}</div></div>
+          <b style="color:var(--accent)">${got?"達成済":a.points+"pt"}</b></div>`;
+      }).join("");
+  }else if(recordView==="dex"){
+    const seen=Object.keys(meta.specialsSeen).length;
+    body=`<p class="small">コンプリート率 ${Math.round(seen/SPECIALS.length*100)}%（${seen}/${SPECIALS.length}）</p>
+      <div class="dex-grid">${SPECIALS.map(sp=>{
+        if(!meta.specialsSeen[sp.id])return`<div class="dex-item locked">？？？<div class="x" style="font-size:12px">${RARITY_LABEL[sp.rarity]}</div></div>`;
+        return`<div class="dex-item ${sp.rarity}"><b>${sp.icon} ${sp.name}</b>（${RARITY_LABEL[sp.rarity]}）<br>
+          <span class="small">${esc(sp.desc)}</span></div>`;
+      }).join("")}</div>`;
+  }else if(recordView==="titles"){
+    body=`<p class="small">エンディング称号コレクション（${Object.keys(meta.titles).length}/${ALL_TITLES.length}）</p>`+
+      ALL_TITLES.map(t=>{
+        const n=meta.titles[t]||0;
+        return`<div class="ach-item ${n?"":"locked"}"><div class="grow"><div class="t">${n?esc(t):"？？？"}</div></div>
+          <b style="color:var(--accent)">${n?n+"回":"未獲得"}</b></div>`;
+      }).join("")+
+      `<h3>セカンドキャリア経験</h3>`+
+      CAREERS.map(c=>{
+        const n=meta.careersDone[c.id]||0;
+        return`<div class="ach-item ${n?"":"locked"}"><div style="font-size:22px">${c.icon}</div>
+          <div class="grow"><div class="t">${c.name}</div></div><b style="color:var(--accent)">${n?n+"回":"未経験"}</b></div>`;
+      }).join("");
+  }else if(recordView==="players"){
+    body=meta.players.length?meta.players.map((p,i)=>{
+      const c=careerById(p.career);
+      return`<div class="ach-item"><div style="font-size:22px">${p.hallOfFame?"🏛️":p.worldTitles>0?"👑":"🎯"}</div>
+        <div class="grow"><div class="t">${esc(p.name||"名無しの選手")} <span class="small">${esc(p.title||"")}</span></div>
+        <div class="x">世界王者${p.worldTitles}回 ／ ツアー${p.wins}勝 ／ 最高${p.bestRank}位 ／ ${p.retireAge||"-"}歳引退
+        ${c?"／ "+c.name:""} ／ ${DIFFICULTY[p.difficulty]?DIFFICULTY[p.difficulty].label:""}</div></div></div>`;
+    }).join(""):'<p class="small">まだ選手がいません。人生を完走すると名鑑に載ります。</p>';
+  }
+  $("screen-record").innerHTML=`<div class="card scroll">
+    <h2>🏆 記録・やり込み</h2>
+    <div class="subtabs">${tabs}</div>
+    ${body}
+  </div>`;
+  document.querySelectorAll("[data-rv]").forEach(b=>b.addEventListener("click",()=>{
+    recordView=b.dataset.rv;renderRecord();
+  }));
+  const rb=$("restartBtn2");
+  if(rb)rb.addEventListener("click",restart);
+}
+function restart(){
+  stopAuto();state=createState();state.phase="start";
+  lastSpinInfo=null;mini=null;busy=false;lastSnapshot=null;selectedPerks={};
+  renderAll();switchTab("main");
+}
+
+/* ----- メイン画面：フェーズ別 ----- */
+
+/* ---------- 共有機能（公開版追加） ---------- */
+const GAME_URL="https://livermaker.github.io/darts-life/";
+const GAME_INTRO="🎯無料ブラウザゲーム「ダーツ選手の人生」\n育成スロットで能力を決めて、18歳デビューから65歳まで。世界王者になれるのは約8人に1人！";
+function shareLinksHtml(text){
+  const u=encodeURIComponent(GAME_URL),t=encodeURIComponent(text);
+  return`<div class="share-row">
+    <a class="share-btn line" target="_blank" rel="noopener" href="https://social-plugins.line.me/lineit/share?url=${u}&text=${t}">LINEで共有</a>
+    <a class="share-btn x" target="_blank" rel="noopener" href="https://twitter.com/intent/tweet?text=${t}&url=${u}">Xで共有</a>
+  </div>`;
+}
+function resultShareText(s){
+  return`🎯「ダーツ選手の人生」結果発表\n選手名：${s.name}\n称号：${s.title}\n👑 世界王者 ${s.worldTitles}回 ／ 🏆 ツアー優勝 ${s.wins}回\n🌍 最高ランキング ${s.bestRank}位 ／ ${s.retireAge||"-"}歳で引退${s.hallOfFame?" ／ 🏛️ 殿堂入り":""}\nあなたも世界王者を目指してみて！`;
+}
+
+function renderMain(){
+  const s=state;
+  if(s.phase==="start")return renderStart();
+  if(s.phase==="training")return renderTraining();
+  if(s.phase==="profile")return renderProfile();
+  if(s.phase==="ending")return renderEnding();
+  if(s.pending){
+    if(s.pending.type==="choice")return renderChoice(s.pending.choice);
+    if(s.pending.type==="retire")return renderRetireChoice();
+    if(s.pending.type==="career")return renderCareerChoice();
+    if(s.pending.type==="minigame")return renderMiniGame();
+  }
+  return renderSim();
+}
+
+function renderStart(){
+  const diffBtns=Object.entries(DIFFICULTY).map(([id,d])=>
+    `<button data-diff="${id}" class="${selectedDifficulty===id?"selected":""}">${d.icon} ${d.label}<small>${d.desc}</small></button>`).join("");
+  const shop=SHOP_ITEMS.map(item=>{
+    const owned=meta.inventory[item.id]||0;
+    const selected=!!selectedPerks[item.id];
+    return`<div class="shop-item">
+      <div style="font-size:26px">${item.icon}</div>
+      <div class="grow"><div class="t">${item.name} ${owned?`<span style="color:var(--accent)">所持${owned}</span>`:""}</div>
+      <div class="x">${item.desc}</div></div>
+      ${owned>0
+        ?`<button data-use="${item.id}" class="${selected?"selected":""}">${selected?"使用する ✓":"使う"}</button>`
+        :`<button data-buy="${item.id}" ${meta.points<item.cost?"disabled":""}>${item.cost}ptで購入</button>`}
+    </div>`;
+  }).join("");
+  const achCount=Object.keys(meta.achievements).length;
+  const dexCount=Object.keys(meta.specialsSeen).length;
+  $("screen-main").innerHTML=`<div class="card scroll">
+    <h2>🎯 新しい人生を始める</h2>
+    <p class="small">15歳から育成スロットで能力を決め、18歳でデビューして65歳まで生きる。
+      世界王者になれるのは約8人に1人。周回ポイント <b style="color:var(--accent)">${meta.points.toLocaleString()}pt</b>
+      ／ 実績 ${achCount}/${ACHIEVEMENTS.length} ／ 特能図鑑 ${dexCount}/${SPECIALS.length} ／ 完走 ${meta.lives}人生</p>
+    <h3>選手名</h3>
+    <input type="text" id="playerName" maxlength="12" placeholder="例：ひなた" value="${esc(state.name==="名無しの選手"?"":state.name)}">
+    <h3>難易度</h3>
+    <div class="diff-row">${diffBtns}</div>
+    <h3>🛒 周回ショップ（特典は1人生で消費・最大3つまで使用可）</h3>
+    ${shop}
+    <button class="primary" id="startBtn" style="margin-top:14px">🎰 育成スロットを始める</button>
+    ${shareLinksHtml(GAME_INTRO)}
+    <p class="small">実績・図鑑・歴代選手名鑑は「記録」タブで見られます。遊び方は<a href="about.html" style="color:var(--accent)">ゲーム紹介ページ</a>へ。</p>
+  </div>`;
+  const keepName=()=>{const n=$("playerName");if(n)state.name=n.value;};
+  document.querySelectorAll("[data-diff]").forEach(b=>b.addEventListener("click",()=>{
+    keepName();selectedDifficulty=b.dataset.diff;renderStart();
+  }));
+  document.querySelectorAll("[data-buy]").forEach(b=>b.addEventListener("click",()=>{
+    keepName();
+    const item=SHOP_ITEMS.find(x=>x.id===b.dataset.buy);
+    if(meta.points>=item.cost){
+      meta.points-=item.cost;
+      meta.inventory[item.id]=(meta.inventory[item.id]||0)+1;
+      saveMeta();renderAll();
+    }
+  }));
+  document.querySelectorAll("[data-use]").forEach(b=>b.addEventListener("click",()=>{
+    keepName();
+    const id=b.dataset.use;
+    if(selectedPerks[id])delete selectedPerks[id];
+    else if(Object.keys(selectedPerks).length<3)selectedPerks[id]=1;
+    renderStart();
+  }));
+  $("startBtn").addEventListener("click",()=>{
+    const name=($("playerName").value||"").trim()||"名無しの選手";
+    const perks={};
+    for(const id in selectedPerks){
+      if((meta.inventory[id]||0)>0){meta.inventory[id]--;perks[id]=1;}
+    }
+    saveMeta();
+    state=createState({name,difficulty:selectedDifficulty,perks});
+    lastSpinInfo=null;lastSnapshot=null;selectedPerks={};
+    if(state.flags.ticketSpecial){
+      const sp=specialById(state.flags.ticketSpecial);
+      recordSpecialSeen(sp.id);
+      lastSpinInfo={results:SLOT_REELS.map(r=>({stat:r.stat,label:r.label,icon:r.icon,rank:"-",growth:0})),special:sp};
+    }
+    renderAll();
+  });
+}
+function renderTraining(){
+  const s=state;
+  const reels=SLOT_REELS.map((r,i)=>{
+    const last=lastSpinInfo?lastSpinInfo.results[i]:null;
+    return`<div class="reel-box"><div class="reel-label">${r.icon} ${r.label}</div>
+      <div class="reel ${last?"rank-"+last.rank:""}" id="reel${i}">${last?last.rank:"?"}</div>
+      <div class="reel-growth" id="growth${i}">${last?(last.growth>0?"+"+last.growth:last.growth):""}</div></div>`;
+  }).join("");
+  const pct=Math.round(s.spinsDone/s.spinsTotal*100);
+  $("screen-main").innerHTML=`<div class="scroll">
+    <div class="slot-machine">
+      <div class="slot-title">🎰 育成スロット（15歳〜18歳）</div>
+      <div class="reels">${reels}</div>
+    </div>
+    <div class="progress"><i style="width:${pct}%"></i></div>
+    <p class="small center">残り <b style="color:var(--accent);font-size:16px">${s.spinsLeft}回</b> ／ 全${s.spinsTotal}回で能力と特能が決まります（現在${Math.floor(s.age)}歳）</p>
+    ${lastSpinInfo&&lastSpinInfo.special?`<div class="banner ${lastSpinInfo.special.rarity}">${lastSpinInfo.special.icon} ${RARITY_LABEL[lastSpinInfo.special.rarity]}「${lastSpinInfo.special.name}」獲得！<br><span style="font-weight:400;font-size:13px">${esc(lastSpinInfo.special.desc)}</span></div>`:""}
+    <button class="primary" id="spinBtn" ${busy?"disabled":""}>スロットを回す</button>
+    <div class="btnrow">
+      <button id="autoSpinBtn" ${busy?"disabled":""}>⏩ 残りを自動で回す</button>
+      ${s.perks.reroll&&lastSnapshot&&s.spinsDone>0?`<button id="rerollBtn" ${busy?"disabled":""}>🎲 リロール券を使う</button>`:""}
+    </div>
+    <p class="small center">${DIFFICULTY[s.difficulty].icon} ${DIFFICULTY[s.difficulty].label} ／ ${esc(s.name)}</p>
+    <p class="small">Sランクで大きく成長。Sが出ると特能を獲得できることも。Fが2つ以上出ると赤特の危険も…。育成が終わると18歳でプロデビューし、そこからは65歳まで人生シミュレーションです。</p>
+  </div>`;
+  $("spinBtn").addEventListener("click",()=>spinOnce(false));
+  $("autoSpinBtn").addEventListener("click",autoSpinAll);
+  const rb=$("rerollBtn");
+  if(rb)rb.addEventListener("click",async()=>{
+    if(!lastSnapshot||!state.perks.reroll)return;
+    state=JSON.parse(lastSnapshot);
+    state.perks.reroll=0;
+    lastSnapshot=null;lastSpinInfo=null;
+    renderAll();
+    await spinOnce(false);
+  });
+}
+function spinOnce(fast){
+  return new Promise(resolve=>{
+    if(busy||state.phase!=="training"){resolve();return;}
+    busy=true;renderHud();
+    lastSnapshot=JSON.stringify(state);
+    const spinBtn=$("spinBtn"),autoBtn=$("autoSpinBtn");
+    if(spinBtn)spinBtn.disabled=true;
+    if(autoBtn)autoBtn.disabled=true;
+    const info=doTrainingSpin(state);
+    lastSpinInfo=info;
+    const letters=["S","A","B","C","D","E","F"];
+    const reelEls=SLOT_REELS.map((_,i)=>$("reel"+i));
+    const timers=reelEls.map(el=>{
+      if(!el)return null;
+      el.className="reel spinning";
+      return setInterval(()=>{el.textContent=pick(letters);},65);
+    });
+    reelEls.forEach((el,i)=>{
+      setTimeout(()=>{
+        if(timers[i])clearInterval(timers[i]);
+        if(el){el.textContent=info.results[i].rank;el.className="reel rank-"+info.results[i].rank;}
+        const g=$("growth"+i);
+        if(g)g.textContent=info.results[i].growth>0?"+"+info.results[i].growth:info.results[i].growth;
+        if(i===reelEls.length-1){
+          setTimeout(()=>{
+            busy=false;
+            if(info.results.some(r=>r.rank==="S")||(info.special&&info.special.rarity==="gold"))confetti();
+            renderAll();
+            resolve();
+          },fast?120:260);
+        }
+      },(fast?140:330)+i*(fast?45:95));
+    });
+  });
+}
+async function autoSpinAll(){
+  while(state.phase==="training"&&state.spinsLeft>0){
+    await spinOnce(true);
+  }
+}
+function renderProfile(){
+  const s=state;
+  $("screen-main").innerHTML=`<div class="card scroll center">
+    <p class="small" style="margin:0">🎓 育成終了・選手プロフィール</p>
+    <div class="big-grade">${s.grade}</div>
+    <h2>${s.gradeLabel}（総合 ${s.overall}）</h2>
+    <p><b style="color:var(--accent);font-size:19px">${esc(s.route)}</b><br>
+    <span class="small">世界ランキング${s.ranking}位から18歳でデビュー</span></p>
+    <div class="event" style="text-align:left"><div class="t">🔍 スカウト評価</div>
+      <div class="x">${esc(scoutComment(s))}</div></div>
+    <div style="text-align:left">${abilityRows(s)}</div>
+    <h3>特殊能力</h3>
+    <div>${specialChips(s)}</div>
+    <button class="primary" id="startLifeBtn" style="margin-top:16px">▶ 18歳からの人生を始める</button>
+    <p class="small">ここからはスロットなし。1年ずつ人生が進み、65歳までシミュレーションします。</p>
+  </div>`;
+  $("startLifeBtn").addEventListener("click",()=>{
+    state.phase="life";state.age=18;
+    addTimeline(state,`🎯 18歳でプロデビュー。${state.route}、世界ランキング${state.ranking}位からスタート。`);
+    renderAll();
+  });
+}
+function eventsHtml(events){
+  if(!events||!events.length)return'<p class="small">「次の年へ」を押すと、1年間の人生が進みます。</p>';
+  return events.map(e=>`<div class="event ${e.tone||""}">
+    <div class="t">${e.icon} ${esc(e.title)}</div>
+    <div class="x">${esc(e.text)}</div>
+    ${e.effects&&e.effects.length?`<div class="effects">${e.effects.map(t=>`<span>${esc(t)}</span>`).join("")}</div>`:""}
+  </div>`).join("");
+}
+function renderSim(){
+  const s=state;
+  const stage=s.retired?`引退後・${careerById(s.career)?careerById(s.career).name:""}`
+    :s.age<=25?"成長期":s.age<=35?"全盛期":s.age<=45?"ベテラン期":"晩年の現役";
+  $("screen-main").innerHTML=`
+    <div class="card" style="flex:0 0 auto;padding:12px 16px">
+      <div class="year-head"><span class="age">${s.age}歳</span>
+        <span class="chip">${stage}</span>
+        ${!s.retired?`<span class="chip">🌍 ${s.ranking}位</span><span class="chip">👑 ${s.worldTitles}回</span><span class="chip">🏆 ${s.wins}勝</span>`
+          :`<span class="chip">💼 成功度 ${Math.round(s.careerSuccess)}</span>`}
+      </div>
+    </div>
+    <div class="scroll" id="simEvents" style="padding:2px 2px 8px">${eventsHtml(s.lastYearEvents)}</div>
+    <div style="flex:0 0 auto">
+      <button class="primary" id="nextYearBtn">▶ 次の年へ（${s.age+1>65?65:s.age+1}歳）</button>
+      <div class="btnrow">
+        <button id="autoBtn" class="${autoTimer?"":"green"}">${autoTimer?"⏸ 自動再生を止める":"⏩ 自動再生"}</button>
+        <select id="speedSel" aria-label="自動再生の速度">
+          <option value="1100" ${autoSpeed===1100?"selected":""}>通常速度</option>
+          <option value="420" ${autoSpeed===420?"selected":""}>高速</option>
+        </select>
+      </div>
+    </div>`;
+  $("nextYearBtn").addEventListener("click",()=>{stopAuto();stepYear();});
+  $("autoBtn").addEventListener("click",()=>{autoTimer?stopAuto():startAuto();renderMain();});
+  $("speedSel").addEventListener("change",e=>{
+    autoSpeed=+e.target.value;
+    if(autoTimer){stopAuto();startAuto();}
+  });
+}
+function stepYear(){
+  advanceYear(state,true);
+  if(state.phase==="ending")saveBest(state);
+  renderAll();
+}
+function startAuto(){
+  stopAuto();
+  autoTimer=setInterval(()=>{
+    if(state.pending||state.finished||state.phase!=="life"){stopAuto();renderAll();return;}
+    stepYear();
+    if(state.pending||state.finished){stopAuto();renderAll();}
+  },autoSpeed);
+}
+function stopAuto(){
+  if(autoTimer){clearInterval(autoTimer);autoTimer=null;}
+}
+function renderChoice(choice){
+  const s=state;
+  const hintFor=o=>{
+    if(o.gamble){
+      const c=Math.round(choiceChance(s,o)*100);
+      return `🎲 成功率 約${c}%（${o.gamble.statLabel} ${Math.round(s[o.gamble.stat])}で変動）／ ${o.hint||""}`;
+    }
+    return `🛡️ ${o.hint||"安定した選択"}`;
+  };
+  $("screen-main").innerHTML=`<div class="card scroll">
+    <p class="small" style="margin:0">${s.age}歳・人生の分岐点（選択で未来が大きく変わる）</p>
+    <h2>${choice.icon} ${esc(choice.title)}</h2>
+    <p>${esc(choice.text)}</p>
+    ${choice.options.map((o,i)=>`<button class="choice-btn" data-i="${i}">${esc(o.label)}<small>${esc(o.desc||"")}</small><small style="color:var(--accent)">${esc(hintFor(o))}</small></button>`).join("")}
+  </div>`;
+  document.querySelectorAll(".choice-btn").forEach(btn=>{
+    btn.addEventListener("click",()=>{
+      const c=state.pending.choice;
+      state.pending=null;
+      const res=resolveChoice(state,c,+btn.dataset.i);
+      const fx=effectsText(res.applied);
+      if(res.specialGained)fx.push(`${RARITY_LABEL[res.specialGained.rarity]}「${res.specialGained.name}」獲得`);
+      if(res.specialRemoved)fx.push(`赤特「${res.specialRemoved.name}」克服`);
+      state.lastYearEvents=[{icon:c.icon,title:c.title+(res.chance!==null?(res.success?"：賭けに成功！":"：賭けに失敗…"):""),
+        text:res.text,effects:fx,tone:res.success?"good":"bad"}];
+      renderAll();
+    });
+  });
+}
+function renderRetireChoice(){
+  const s=state,p=s.pending;
+  $("screen-main").innerHTML=`<div class="card scroll">
+    <p class="small" style="margin:0">${s.age}歳・現役の岐路</p>
+    <h2>🎯 引退の決断</h2>
+    <p>${p.forced?"体力の限界が近づいている。これ以上現役を続けるのは難しい。"
+      :`衰えを感じる季節が増えた。現在の競技力は約${p.perf}。もう1年戦うか、ここで引退するか。`}</p>
+    ${numbersHtml(s)}
+    ${p.forced?"":'<button class="choice-btn" id="continueBtn">🔥 もう1年現役を続ける<small>ベテランの意地を見せる。ただし衰えは進む</small></button>'}
+    <button class="choice-btn" id="retireBtn">🎓 引退してセカンドキャリアへ<small>${s.wins>=8||s.worldTitles>=1?"引退試合のミニゲームがあります":"次の人生の道を選ぶ"}</small></button>
+  </div>`;
+  const cont=$("continueBtn");
+  if(cont)cont.addEventListener("click",()=>{state.pending=null;renderAll();});
+  $("retireBtn").addEventListener("click",()=>{
+    if(state.wins>=8||state.worldTitles>=1){
+      state.pending={type:"minigame",kind:"farewell",age:state.age,events:[]};
+    }else{
+      doRetire(state);
+    }
+    renderAll();
+  });
+}
+function renderCareerChoice(){
+  const s=state;
+  const ranked=[...CAREERS].map(c=>({...c,apt:Math.round(c.apt(s))})).sort((a,b)=>b.apt-a.apt);
+  $("screen-main").innerHTML=`<div class="card scroll">
+    <p class="small" style="margin:0">${s.age}歳・引退後</p>
+    <h2>💼 セカンドキャリアを選ぶ</h2>
+    <p class="small">適性は人気・実績・能力で決まります。65歳までこの道を歩みます。</p>
+    ${ranked.map(c=>`<button class="choice-btn" data-id="${c.id}">${c.icon} ${c.name}　<span style="color:var(--accent)">適性${c.apt}</span><small>${esc(c.desc)}</small></button>`).join("")}
+  </div>`;
+  document.querySelectorAll(".choice-btn").forEach(btn=>{
+    btn.addEventListener("click",()=>{
+      chooseCareer(state,btn.dataset.id);
+      state.lastYearEvents=[{icon:careerById(state.career).icon,title:"新しい人生の始まり",
+        text:`${careerById(state.career).name}として第二の人生が始まった。`,effects:[],tone:"good"}];
+      renderAll();
+    });
+  });
+}
+
+/* ----- 大会ミニゲーム（世界選手権決勝・引退試合） ----- */
+function miniConditions(kind){
+  if(kind==="farewell")return[
+    {label:"通常",speed:0.8,center:0.5},
+    {label:"ファンの声援",speed:0.9,center:0.5},
+    {label:"最後の1投",speed:1.0,center:0.5}];
+  const wind=Math.random()<0.5?0.42:0.58;
+  return[
+    {label:"通常",speed:1.0,center:0.5},
+    {label:"プレッシャーでゲージ加速",speed:1.35,center:0.5},
+    {label:wind<0.5?"左からの風（的が左へ）":"右からの風（的が右へ）",speed:1.18,center:wind}];
+}
+function renderMiniGame(){
+  const s=state,p=s.pending;
+  const isWorld=p.kind==="world",isKey=p.kind==="key";
+  if(!mini||mini.kind!==p.kind||mini.age!==p.age){
+    mini={kind:p.kind,age:p.age,darts:[],pos:0.5,dir:1,raf:null,done:false,conditions:miniConditions(p.kind)};
+  }
+  const cond=mini.conditions[Math.min(mini.darts.length,2)];
+  const title=isWorld?"👑 世界選手権 決勝":isKey?"🏟️ グランドマスターズ 決勝":"🎓 引退試合";
+  const desc=isWorld?`3投合計${worldWinThreshold(s)}点以上で世界王者。失敗すれば勢いもランキングも落とす。白い的の中心で止めよう。`
+    :isKey?`3投合計${keyThreshold(s)}点以上で優勝し、ランキングと勢いが大きく上がる。大敗すれば大きく落とす。`
+    :"最後の3投。ファンの前で有終の美を飾ろう。";
+  $("screen-main").innerHTML=`<div class="card scroll center">
+    <p class="small" style="margin:0">${p.age}歳・ミニゲーム（難易度高め）</p>
+    <h2>${title}</h2>
+    <p class="small">${desc}</p>
+    <canvas id="board" width="340" height="340"></canvas>
+    <div class="dart-scores" id="dartScores">${mini.darts.length?mini.darts.map(d=>d.score).join(" ＋ ")+" ＝ "+mini.darts.reduce((a,d)=>a+d.score,0)+"点":""}</div>
+    <div class="gauge"><div class="target" style="left:${cond.center*100}%"></div><div class="marker" id="gaugeMarker"></div></div>
+    <p class="small">${mini.done?"3投終了":`${mini.darts.length+1}投目：${cond.label}`}／タイミングの正確さが主役、能力と特能はブレを少し助ける（残り${3-mini.darts.length}投）</p>
+    ${mini.done
+      ?'<button class="primary" id="miniResultBtn">結果を見る ▶</button>'
+      :'<button class="primary" id="throwBtn">🎯 投げる！</button>'}
+  </div>`;
+  drawBoard();
+  if(!mini.done){
+    startGauge();
+    $("throwBtn").addEventListener("click",throwDart);
+  }else{
+    $("miniResultBtn").addEventListener("click",finishMiniGame);
+  }
+}
+function drawBoard(){
+  const cv=$("board");if(!cv)return;
+  const ctx=cv.getContext("2d"),cx=170,cy=170;
+  ctx.clearRect(0,0,340,340);
+  const rings=[[162,"#151515"],[150,"#e8dcc0"],[138,"#c0392b"],[104,"#e8dcc0"],[92,"#151515"],[58,"#27ae60"],[46,"#e8dcc0"],[26,"#27ae60"],[13,"#c0392b"]];
+  // 20分割の雰囲気を出す放射線
+  for(const[r,c]of rings){ctx.fillStyle=c;ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.fill();}
+  ctx.strokeStyle="rgba(0,0,0,.35)";ctx.lineWidth=1.5;
+  for(let i=0;i<20;i++){
+    const a=i/20*Math.PI*2;
+    ctx.beginPath();ctx.moveTo(cx+Math.cos(a)*26,cy+Math.sin(a)*26);
+    ctx.lineTo(cx+Math.cos(a)*150,cy+Math.sin(a)*150);ctx.stroke();
+  }
+  ctx.fillStyle="#fff";ctx.font="bold 15px sans-serif";ctx.textAlign="center";
+  ctx.fillText("20",cx,cy-140);
+  if(mini)for(const d of mini.darts){
+    ctx.fillStyle="#f5b301";ctx.strokeStyle="#7a5200";ctx.lineWidth=2;
+    ctx.beginPath();ctx.arc(cx+d.x,cy+d.y,7,0,Math.PI*2);ctx.fill();ctx.stroke();
+  }
+}
+function startGauge(){
+  stopGauge();
+  const cond=mini.conditions[Math.min(mini.darts.length,2)];
+  const speed=clamp((0.026-(state.form-50)*0.00005-(hasSpecial(state,"formcraft")?0.002:0))*cond.speed,0.014,0.042);
+  const tick=()=>{
+    if(!mini||mini.done)return;
+    mini.pos+=mini.dir*speed;
+    if(mini.pos>=1){mini.pos=1;mini.dir=-1;}
+    if(mini.pos<=0){mini.pos=0;mini.dir=1;}
+    const m=$("gaugeMarker");
+    if(m)m.style.left=`calc(${(mini.pos*100).toFixed(1)}% - 3px)`;
+    mini.raf=requestAnimationFrame(tick);
+  };
+  mini.raf=requestAnimationFrame(tick);
+}
+function stopGauge(){
+  if(mini&&mini.raf)cancelAnimationFrame(mini.raf);
+  if(mini)mini.raf=null;
+}
+function throwDart(){
+  if(!mini||mini.done)return;
+  const s=state;
+  const cond=mini.conditions[Math.min(mini.darts.length,2)];
+  let err=Math.abs(mini.pos-cond.center)*2; // 0=的の中心,1=端
+  // 能力は補助：タイミングの正確さが主役
+  let factor=clamp(1.12-s.release/300-s.form/600-s.accuracy/800,0.72,1.05);
+  if(hasSpecial(s,"precision"))factor*=0.85;
+  if(hasSpecial(s,"concentration"))factor*=0.94;
+  if(hasSpecial(s,"softrelease"))factor*=0.94;
+  if(mini.kind==="world"){
+    if(hasSpecial(s,"clutch"))factor*=0.9;
+    if(hasSpecial(s,"pressure"))factor*=1.15;
+  }
+  if(hasSpecial(s,"stagefright"))factor*=1.08;
+  err=clamp(err*factor+Math.abs(gauss())*0.02,0,1);
+  let score;
+  if(err<=0.03)score=randInt(57,60);
+  else if(err<=0.08)score=randInt(48,56);
+  else if(err<=0.16)score=randInt(36,47);
+  else if(err<=0.30)score=randInt(22,35);
+  else if(err<=0.50)score=randInt(10,21);
+  else score=randInt(0,9);
+  const ang=Math.random()*Math.PI*2;
+  let dist=err*145;
+  let x=Math.cos(ang)*dist,y=Math.sin(ang)*dist-18;
+  if(mini.darts.length>0){
+    const pull=clamp((s.grouping-35)/160,0,0.35)+(hasSpecial(s,"groupmaster")?0.1:0);
+    x=x*(1-pull)+mini.darts[0].x*pull;
+    y=y*(1-pull)+mini.darts[0].y*pull;
+  }
+  mini.darts.push({score,x,y});
+  if(mini.darts.length>=3){mini.done=true;stopGauge();}
+  renderMiniGame();
+}
+function finishMiniGame(){
+  const s=state,p=s.pending;
+  const total=mini.darts.reduce((a,d)=>a+d.score,0);
+  stopGauge();mini=null;
+  if(p.kind==="world"||p.kind==="key"){
+    const events=p.events;
+    const won=p.kind==="world"?resolveWorldFinal(s,total,events):resolveKeyTournament(s,total,events);
+    s.pending=null;
+    finalizeYear(s,events);
+    if(won)confetti();
+  }else{
+    recordMini(s,total);
+    // 引退試合
+    const popGain=total>=130?10:total>=90?6:3;
+    const moneyGain=total>=130?180:total>=90?90:40;
+    s.popularity=clamp(s.popularity+popGain,0,100);
+    s.money+=moneyGain;
+    s.pending=null;
+    doRetire(s);
+    s.lastYearEvents=[{icon:"🎓",title:"引退試合",text:`最後の3投は${total}点。会場は大きな拍手に包まれた。`,
+      effects:[`人気+${popGain}`,`お金+${moneyGain}万円`],tone:"good"}];
+    addTimeline(s,`🎓 引退試合で${total}点を記録し、ファンに別れを告げた。`);
+    if(total>=130)confetti();
+  }
+  if(s.phase==="ending")saveBest(s);
+  renderAll();
+}
+function renderEnding(){
+  const s=state;
+  const c=careerById(s.career);
+  $("screen-main").innerHTML=`<div class="card scroll center">
+    <p class="small" style="margin:0">🎂 65歳・人生の振り返り</p>
+    <h2 style="font-size:27px">${esc(s.title)}</h2>
+    <p class="small">${esc(s.route)}でデビューし、${s.retireAge||"-"}歳で引退。
+      その後は${c?c.name:"セカンドキャリア"}として歩んだ。${s.hallOfFame?"ダーツ殿堂入りも果たした。":""}
+      ${s.married?"家族にも恵まれた。":""}</p>
+    <div style="text-align:left">${numbersHtml(s)}</div>
+    <h3>最終能力</h3>
+    <div style="text-align:left">${abilityRows(s)}</div>
+    <h3>獲得した特能</h3>
+    <div>${specialChips(s)}</div>
+    <div class="banner gold">🪙 周回ポイント +${s.pointsEarned.toLocaleString()}pt 獲得！（所持 ${meta.points.toLocaleString()}pt）</div>
+    ${s.newAchievements&&s.newAchievements.length?`<h3>🏅 新しい実績を解除！</h3>`+
+      s.newAchievements.map(a=>`<div class="ach-item"><div style="font-size:24px">${a.icon}</div>
+        <div class="grow" style="text-align:left"><div class="t">${a.name}</div><div class="x">${a.desc}</div></div>
+        <b style="color:var(--accent)">+${a.points}pt</b></div>`).join(""):""}
+    <h3>📣 結果をシェア</h3>
+    ${shareLinksHtml(resultShareText(s))}
+    <button class="primary" id="againBtn" style="margin-top:16px">🎰 新しい人生を始める</button>
+    <p class="small">年表タブで15歳からの全記録を、記録タブで実績・図鑑・名鑑を見られます。</p>
+  </div>`;
+  $("againBtn").addEventListener("click",restart);
+}
+function renderAll(){
+  renderHud();renderMain();renderAbility();renderTimeline();renderRecord();
+}
+function switchTab(tab){
+  document.querySelectorAll(".screen").forEach(el=>el.classList.remove("active"));
+  $("screen-"+tab).classList.add("active");
+  document.querySelectorAll("#tabbar button").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));
+}
+if(typeof document!=="undefined"){
+  document.querySelectorAll("#tabbar button").forEach(b=>{
+    b.addEventListener("click",()=>switchTab(b.dataset.tab));
+  });
+  renderAll();
+}
+if(typeof module!=="undefined"&&module.exports){
+  module.exports={createState,doTrainingSpin,finishTraining,overallOf,gradeOf,advanceYear,resolveChoice,
+    doRetire,chooseCareer,simulateFullLife,performance,rankOf,SPECIALS,ABILITIES,CAREERS,LIFE_EVENTS,TRAINING_SPINS,DIFFICULTY,SHOP_ITEMS,ACHIEVEMENTS,lifePoints,worldWinThreshold,keyThreshold,autoMiniScore,resolveKeyTournament,resolveWorldFinal,choiceForYear,choiceChance,CHOICES};
+}
+</script>
+</body>
+</html>
