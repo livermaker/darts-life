@@ -1,0 +1,1939 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="google-site-verification" content="lL1FzaM2I-ekzFoAcC6Wg10FxInLUXQgbWJYgNCM1F0" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Darts Player Life | Training Slots & Life Simulation</title>
+<meta name="description" content="Darts Player Life is a free browser game. Spin the training slots from age 15 to build your stats and special skills, make your debut at 18, and live out a career to age 65. Only about 1 in 8 players becomes world champion. Your choices and mini-game skills can spark a giant-killing rise — or a dramatic fall.">
+<meta property="og:title" content="Darts Player Life | Training Slots & Life Simulation">
+<meta property="og:description" content="Build your stats on the training slots, debut at 18, and play through to 65. A free browser game where only about 1 in 8 becomes world champion.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://livermaker.github.io/darts-life/en.html">
+<meta property="og:site_name" content="Darts Player Life">
+<meta name="twitter:card" content="summary">
+<link rel="canonical" href="https://livermaker.github.io/darts-life/en.html">
+<link rel="alternate" hreflang="ja" href="https://livermaker.github.io/darts-life/">
+<link rel="alternate" hreflang="en" href="https://livermaker.github.io/darts-life/en.html">
+<link rel="alternate" hreflang="x-default" href="https://livermaker.github.io/darts-life/">
+<style>
+:root{
+  --bg:#101623;--panel:#1a2338;--panel2:#222f4d;--text:#eef2f9;--muted:#a9b7cf;
+  --accent:#f5b301;--accent2:#22c55e;--danger:#ef4444;--border:#31436b;--shadow:0 10px 28px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;font-family:"Hiragino Sans","Noto Sans JP",system-ui,sans-serif;background:radial-gradient(1200px 600px at 50% -10%,#24365e,var(--bg));color:var(--text);height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+header{flex:0 0 auto;padding:10px 14px 8px;display:flex;align-items:center;gap:10px;justify-content:space-between}
+header h1{font-size:19px;margin:0;white-space:nowrap}
+.hud{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.chip{background:rgba(255,255,255,.08);border:1px solid var(--border);border-radius:999px;padding:3px 10px;font-size:12.5px;white-space:nowrap}
+.chip b{color:var(--accent)}
+main{flex:1 1 auto;min-height:0;max-width:760px;width:100%;margin:0 auto;padding:4px 12px 10px;display:flex;flex-direction:column}
+.screen{display:none;flex:1;min-height:0;flex-direction:column}
+.screen.active{display:flex}
+.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--border);border-radius:16px;padding:16px;box-shadow:var(--shadow)}
+.scroll{overflow-y:auto;min-height:0;-webkit-overflow-scrolling:touch}
+h2{margin:0 0 8px;font-size:20px}
+h3{margin:14px 0 6px;font-size:16px}
+p{line-height:1.65}
+.small{font-size:13px;color:var(--muted);line-height:1.6}
+.center{text-align:center}
+button{font-family:inherit;cursor:pointer;border:0;border-radius:12px;padding:13px 18px;font-size:16px;font-weight:800;background:#33456e;color:var(--text)}
+button:active{transform:scale(.98)}
+button:disabled{opacity:.45;cursor:default;transform:none}
+button.primary{background:linear-gradient(180deg,#ffd34d,var(--accent));color:#2a1e00;font-size:18px;width:100%;padding:16px}
+button.green{background:linear-gradient(180deg,#4ade80,var(--accent2));color:#052e12}
+button.ghost{background:transparent;border:1px solid var(--border);color:var(--muted);font-size:13px;padding:8px 12px}
+.btnrow{display:flex;gap:10px;margin-top:12px}
+.btnrow button{flex:1}
+select{background:var(--panel);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:10px;font-size:15px;font-family:inherit}
+/* スロット */
+.slot-machine{background:linear-gradient(180deg,#3a2b12,#211806);border:3px solid #8a6a1f;border-radius:20px;padding:14px;box-shadow:inset 0 0 35px rgba(0,0,0,.55),var(--shadow)}
+.slot-title{font-weight:900;letter-spacing:.16em;color:#ffe08a;text-align:center;margin-bottom:10px;font-size:15px}
+.reels{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.reel-box{text-align:center}
+.reel-label{font-weight:800;color:#ffe08a;font-size:12.5px;margin-bottom:4px;white-space:nowrap}
+.reel{height:74px;display:grid;place-items:center;font-size:40px;font-weight:900;color:#333;background:linear-gradient(180deg,#fff8df,#e9dcc0);border-radius:13px;border:3px solid #7c642d;box-shadow:inset 0 -10px 16px rgba(0,0,0,.18)}
+.reel.spinning{animation:shake .11s infinite alternate;filter:blur(1px)}
+.reel.rank-S{background:linear-gradient(180deg,#fff3b0,#ffd43b);color:#7a5200;box-shadow:0 0 24px #ffd43b}
+.reel.rank-A{background:linear-gradient(180deg,#ffe0e6,#ff8fab);color:#7a1030}
+.reel.rank-B{background:linear-gradient(180deg,#ffe8cc,#ffb35c);color:#7a3d00}
+.reel.rank-C{background:linear-gradient(180deg,#d3f9d8,#69db7c);color:#14532d}
+.reel.rank-D{background:linear-gradient(180deg,#d0ebff,#74c0fc);color:#0b3d66}
+.reel.rank-E{background:linear-gradient(180deg,#e9ecef,#adb5bd);color:#343a40}
+.reel.rank-F{background:linear-gradient(180deg,#868e96,#495057);color:#f1f3f5}
+@keyframes shake{from{transform:translateY(-3px)}to{transform:translateY(3px)}}
+.reel-growth{margin-top:3px;font-weight:800;color:#8df0b7;font-size:13px;min-height:19px}
+.progress{height:10px;background:#2a3854;border-radius:99px;overflow:hidden;margin:10px 0 4px}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .3s}
+/* 能力 */
+.ability{display:grid;grid-template-columns:118px 34px 1fr 38px;align-items:center;gap:8px;padding:6px 0;border-bottom:1px dashed rgba(255,255,255,.08);font-size:14.5px}
+.rank-badge{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:8px;font-weight:900;color:#111}
+.rank-S{background:#ffd43b}.rank-A{background:#ff8fab}.rank-B{background:#ffb35c}.rank-C{background:#69db7c}
+.rank-D{background:#74c0fc}.rank-E{background:#adb5bd}.rank-F{background:#868e96;color:#fff}.rank-G{background:#495057;color:#fff}
+.bar{height:10px;background:#2a3854;border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#38bdf8,var(--accent2))}
+.special{display:inline-block;border-radius:999px;padding:4px 11px;margin:3px 2px;font-size:13px;font-weight:800}
+.special.gold{background:linear-gradient(180deg,#ffe066,#f5b301);color:#4a3200}
+.special.blue{background:#1d4ed8;color:#dbeafe}
+.special.red{background:#b91c1c;color:#fee2e2}
+/* シミュレーション */
+.year-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.year-head .age{font-size:34px;font-weight:900;color:var(--accent)}
+.event{border-left:4px solid var(--accent);background:rgba(255,255,255,.05);border-radius:0 12px 12px 0;padding:10px 13px;margin:9px 0}
+.event.bad{border-left-color:var(--danger)}
+.event.good{border-left-color:var(--accent2)}
+.event .t{font-weight:900;font-size:16px}
+.event .x{color:var(--muted);font-size:14px;line-height:1.6;margin-top:2px}
+.effects{font-size:12.5px;margin-top:5px}
+.effects span{display:inline-block;background:rgba(255,255,255,.09);border-radius:6px;padding:1px 7px;margin:1px 2px}
+.big-grade{font-size:74px;font-weight:900;line-height:1.05;color:var(--accent);text-shadow:0 4px 24px rgba(245,179,1,.45)}
+.numbers{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.number{background:rgba(255,255,255,.06);border:1px solid var(--border);border-radius:12px;padding:10px 13px;display:flex;justify-content:space-between;align-items:center;font-size:14px}
+.number b{font-size:18px;color:var(--accent)}
+.choice-btn{display:block;width:100%;text-align:left;margin:9px 0;padding:15px;background:var(--panel2);border:1px solid var(--border);line-height:1.55}
+.choice-btn small{display:block;color:var(--muted);font-weight:400;margin-top:3px}
+.timeline-item{padding:8px 2px;border-bottom:1px dashed rgba(255,255,255,.09);font-size:14px;line-height:1.6}
+.timeline-item b{color:var(--accent)}
+/* ミニゲーム */
+#board{display:block;margin:4px auto;max-width:min(78vw,330px);width:100%;height:auto}
+.gauge{position:relative;height:30px;background:linear-gradient(90deg,#7f1d1d,#b45309 30%,#16a34a 46%,#16a34a 54%,#b45309 70%,#7f1d1d);border-radius:10px;margin:12px 0 4px;border:2px solid var(--border)}
+.gauge .target{position:absolute;top:0;bottom:0;width:8%;background:rgba(255,255,255,.45);border-left:2px solid #fff;border-right:2px solid #fff;transform:translateX(-50%)}
+.gauge .marker{position:absolute;top:-4px;bottom:-4px;width:6px;background:#fff;border-radius:3px;box-shadow:0 0 8px #fff;left:50%}
+.dart-scores{font-size:20px;font-weight:900;text-align:center;min-height:30px}
+/* タブバー */
+nav{flex:0 0 auto;display:grid;grid-template-columns:repeat(4,1fr);background:rgba(16,22,35,.96);border-top:1px solid var(--border);padding-bottom:env(safe-area-inset-bottom)}
+nav button{background:transparent;color:var(--muted);border-radius:0;padding:10px 2px 8px;font-size:12.5px;font-weight:800}
+nav button .ico{display:block;font-size:21px;margin-bottom:1px}
+nav button.active{color:var(--accent)}
+.confetti{position:fixed;top:-12px;width:9px;height:14px;z-index:50;pointer-events:none;animation:fall 1.7s ease-in forwards}
+@keyframes fall{to{transform:translateY(105dvh) rotate(720deg);opacity:.15}}
+.banner{border-radius:12px;padding:11px 14px;margin:10px 0;font-weight:900;text-align:center}
+.banner.gold{background:linear-gradient(180deg,#ffe066,#f5b301);color:#4a3200}
+.banner.blue{background:#1d4ed8;color:#dbeafe}
+.banner.red{background:#b91c1c;color:#fee2e2}
+.hidden{display:none!important}
+
+.subtabs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 12px}
+.subtabs button{flex:1;padding:9px 4px;font-size:13px;background:rgba(255,255,255,.07);border:1px solid var(--border);color:var(--muted);white-space:nowrap}
+.subtabs button.active{background:var(--accent);color:#2a1e00}
+.shop-item,.ach-item{display:flex;gap:10px;align-items:center;background:rgba(255,255,255,.05);border:1px solid var(--border);border-radius:12px;padding:10px 12px;margin:8px 0}
+.shop-item .grow,.ach-item .grow{flex:1;min-width:0}
+.shop-item .t,.ach-item .t{font-weight:900}
+.shop-item .x,.ach-item .x{color:var(--muted);font-size:12.5px;line-height:1.5}
+.shop-item button{padding:9px 12px;font-size:13.5px;white-space:nowrap}
+.shop-item button.selected{background:var(--accent2);color:#052e12}
+.ach-item.locked{opacity:.45}
+.dex-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.dex-item{border-radius:12px;padding:10px;border:1px solid var(--border);background:rgba(255,255,255,.05);font-size:13px;line-height:1.55}
+.dex-item.locked{opacity:.45;text-align:center;font-size:20px;padding:18px 10px}
+.dex-item.gold{border-color:#f5b301}.dex-item.blue{border-color:#3b82f6}.dex-item.red{border-color:#ef4444}
+.diff-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.diff-row button{padding:12px 4px;font-size:14px;background:rgba(255,255,255,.07);border:1px solid var(--border);color:var(--muted)}
+.diff-row button.selected{background:var(--accent);color:#2a1e00}
+.diff-row small{display:block;font-weight:400;font-size:11px;margin-top:2px}
+input[type=text]{width:100%;padding:12px;border-radius:10px;border:1px solid var(--border);background:var(--panel);color:var(--text);font-size:16px;font-family:inherit}
+@media(max-width:430px){
+  header h1{font-size:16px}.chip{font-size:11px;padding:2px 8px}
+  .reel{height:62px;font-size:33px}.reel-label{font-size:11px}
+  .ability{grid-template-columns:102px 30px 1fr 34px;font-size:13.5px}
+}
+
+/* 共有ボタン・フッター（公開版追加） */
+.share-row{display:flex;gap:10px;margin:12px 0}
+.share-btn{flex:1;display:block;text-align:center;text-decoration:none;font-weight:900;border-radius:12px;padding:13px 10px;font-size:15px;color:#fff}
+.share-btn:active{transform:scale(.98)}
+.share-btn.copy{background:#334155;border:1px solid #64748b;font-family:inherit;cursor:pointer}
+.share-btn.x{background:#000;border:1px solid #444}
+footer.site{flex:0 0 auto;text-align:center;padding:6px 10px 2px;font-size:12px;color:var(--muted)}
+footer.site a{color:var(--muted);margin:0 8px}
+</style>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-NQKPSKJ2BQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-NQKPSKJ2BQ');
+</script>
+</head>
+<body>
+<header>
+  <h1>🎯 Darts Player Life</h1>
+  <div class="hud" id="hud"></div>
+</header>
+<main>
+  <section class="screen active" id="screen-main"></section>
+  <section class="screen" id="screen-ability"></section>
+  <section class="screen" id="screen-timeline"></section>
+  <section class="screen" id="screen-record"></section>
+</main>
+<footer class="site"><a href="about-en.html">🎯 How to Play &amp; About</a><a href="privacy.html">Privacy Policy</a><a href="index.html" hreflang="ja">🌐 日本語</a></footer>
+<nav id="tabbar">
+  <button data-tab="main" class="active"><span class="ico">🎰</span><span id="tabMainLabel">Training</span></button>
+  <button data-tab="ability"><span class="ico">📊</span>Stats</button>
+  <button data-tab="timeline"><span class="ico">📖</span>Timeline</button>
+  <button data-tab="record"><span class="ico">🏆</span>Records</button>
+</nav>
+
+<script>
+"use strict";
+/* ============================================================
+   Darts Player Life
+   フェーズ1：育成スロット（15歳〜18歳・全24回）で能力と特能が決まる
+   フェーズ2：人生シミュレーション（18歳〜65歳）年単位で進行
+   ============================================================ */
+
+/* ---------- 基本ユーティリティ ---------- */
+const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
+const rand=(min,max)=>min+Math.random()*(max-min);
+const randInt=(min,max)=>Math.floor(rand(min,max+1));
+const pick=arr=>arr[Math.floor(Math.random()*arr.length)];
+function weightedPick(items){
+  const total=items.reduce((s,x)=>s+(x.weight||1),0);
+  let r=Math.random()*total;
+  for(const item of items){r-=item.weight||1;if(r<=0)return item;}
+  return items[items.length-1];
+}
+function gauss(){
+  let u=0,v=0;
+  while(u===0)u=Math.random();
+  while(v===0)v=Math.random();
+  return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);
+}
+const fmtMoney=v=>(v<0?"-":"")+"¥"+(Math.abs(v)>=10000?(Math.abs(v)/100).toLocaleString(undefined,{maximumFractionDigits:2})+"M":(Math.abs(v)*10000).toLocaleString());
+
+/* ---------- 能力定義（9能力・うち8つがスロット対象） ---------- */
+const ABILITIES=[
+  {stat:"accuracy",label:"Accuracy",icon:"🎯",desc:"Base scatter of your darts",weight:.22},
+  {stat:"mental",label:"Mental",icon:"🧠",desc:"Composure on the big stage",weight:.14},
+  {stat:"stamina",label:"Stamina",icon:"💪",desc:"Resistance to fatigue and injury",weight:.08},
+  {stat:"grouping",label:"Grouping",icon:"🧲",desc:"How tightly your three darts group",weight:.14},
+  {stat:"calculation",label:"Calculation",icon:"🧮",desc:"Reading your checkouts",weight:.10},
+  {stat:"release",label:"Release",icon:"🖐️",desc:"Timing margin on your release",weight:.12},
+  {stat:"experience",label:"Game Sense",icon:"👁️",desc:"Handling stronger opponents and big stages",weight:.08},
+  {stat:"form",label:"Form",icon:"🧍",desc:"Repeatability of your throw",weight:.12},
+  {stat:"popularity",label:"Popularity",icon:"⭐",desc:"Sponsors and income",weight:0,slot:false}
+];
+const SLOT_REELS=ABILITIES.filter(a=>a.slot!==false);
+const TRAINING_SPINS=24; // 15歳〜18歳、1回=約1.5か月
+const RANK_TABLE=[
+  {rank:"S",weight:3,growth:[3.6,4.6]},
+  {rank:"A",weight:10,growth:[3.0,3.6]},
+  {rank:"B",weight:22,growth:[2.0,2.4]},
+  {rank:"C",weight:30,growth:[1.4,1.7]},
+  {rank:"D",weight:22,growth:[0.6,0.8]},
+  {rank:"E",weight:10,growth:[0,0]},
+  {rank:"F",weight:3,growth:[-0.8,-0.8]}
+];
+function rankOf(v){
+  if(v>=90)return"S";if(v>=80)return"A";if(v>=70)return"B";
+  if(v>=60)return"C";if(v>=50)return"D";if(v>=40)return"E";
+  if(v>=30)return"F";return"G";
+}
+function hasSpecial(s,id){return (s.specials||[]).includes(id);}
+
+/* ---------- Special Skills（Gold Skill7・Blue Skill11・Red Skill7＝25種類） ---------- */
+const SPECIALS=[
+  {id:"precision",name:"Precision Machine",rarity:"gold",icon:"🎯",desc:"Greatly reduces dart scatter"},
+  {id:"clutch",name:"Clutch Gene",rarity:"gold",icon:"🔥",desc:"Raises your game at the World Championship"},
+  {id:"ironman",name:"Iron Man",rarity:"gold",icon:"🦾",desc:"Halves stamina drain and resists injury"},
+  {id:"star",name:"Star Power",rarity:"gold",icon:"🌟",desc:"Popularity gains are 1.5x"},
+  {id:"goldenarm",name:"Golden Right Arm",rarity:"gold",icon:"💪",desc:"Accuracy growth is 1.25x"},
+  {id:"phoenix",name:"Phoenix",rarity:"gold",icon:"🦅",desc:"Halves stat losses from setbacks"},
+  {id:"groupmaster",name:"Divine Grouping",rarity:"gold",icon:"🧲",desc:"Grouping growth 1.25x and much less scatter"},
+  {id:"concentration",name:"Deep Focus",rarity:"blue",icon:"🧘",desc:"Slightly reduces dart scatter"},
+  {id:"practice",name:"Training Junkie",rarity:"blue",icon:"📚",desc:"All stat growth is 1.15x"},
+  {id:"overseas",name:"Overseas Specialist",rarity:"blue",icon:"✈️",desc:"Performs better overseas"},
+  {id:"leftykiller",name:"Left-Handed Killer",rarity:"blue",icon:"⚔️",desc:"Better chance against stronger opponents"},
+  {id:"fan",name:"Fan Favorite",rarity:"blue",icon:"🙌",desc:"Popularity rises more easily"},
+  {id:"frugal",name:"Money-Savvy",rarity:"blue",icon:"👛",desc:"Expenses are halved"},
+  {id:"staminaup",name:"Stamina Monster",rarity:"blue",icon:"🏃",desc:"Stamina growth is 1.3x"},
+  {id:"calm",name:"Ice-Cold Composure",rarity:"blue",icon:"🧊",desc:"Mental growth is 1.2x"},
+  {id:"calculator",name:"Human Calculator",rarity:"blue",icon:"🧮",desc:"Calculation growth is 1.25x"},
+  {id:"softrelease",name:"Silky Release",rarity:"blue",icon:"🖐️",desc:"Release growth is 1.25x"},
+  {id:"formcraft",name:"Form Technician",rarity:"blue",icon:"🧍",desc:"Form growth is 1.25x"},
+  {id:"glass",name:"Glass Shoulder",rarity:"red",icon:"🤕",desc:"Injury-prone; stamina drain is 1.4x"},
+  {id:"pressure",name:"Cracks Under Pressure",rarity:"red",icon:"😰",desc:"Underperforms at the World Championship"},
+  {id:"wasteful",name:"Big Spender",rarity:"red",icon:"💸",desc:"Lower income and higher expenses"},
+  {id:"slumpbody",name:"Slump-Prone",rarity:"red",icon:"📉",desc:"Accuracy grows slowly; frequent slumps"},
+  {id:"nightowl",name:"Night Owl",rarity:"red",icon:"🦉",desc:"Stamina grows slowly"},
+  {id:"stagefright",name:"Tournament Nerves",rarity:"red",icon:"🎭",desc:"More scatter in tournaments"},
+  {id:"miscalc",name:"Prone to Miscounts",rarity:"red",icon:"🧮",desc:"Calculation grows slowly"}
+];
+const RARITY_LABEL={gold:"Gold Skill",blue:"Blue Skill",red:"Red Skill"};
+const specialById=id=>SPECIALS.find(x=>x.id===id);
+
+/* ---------- 難易度 ---------- */
+const DIFFICULTY={
+  normal:{label:"Normal",icon:"🎯",rival:0,threshold:0,reward:1,desc:"World champion: ~12%"},
+  hard:{label:"Hard",icon:"🔥",rival:2,threshold:4,reward:1.6,desc:"Strong generation · 1.6x rewards"},
+  legend:{label:"Legend",icon:"👑",rival:4,threshold:8,reward:2.4,desc:"Golden generation · 2.4x rewards"}
+};
+
+/* ---------- ゲーム状態 ---------- */
+function createState(opts){
+  opts=opts||{};
+  const perks=Object.assign({},opts.perks||{});
+  const s={
+    phase:"training", // start -> training -> profile -> life -> ending
+    name:opts.name||"Unnamed Player",
+    difficulty:opts.difficulty||"normal", perks,
+    eraLevel:rand(-2,2),
+    age:15, spinsLeft:TRAINING_SPINS+(perks.extraSpin?1:0), spinsDone:0,
+    spinsTotal:TRAINING_SPINS+(perks.extraSpin?1:0),
+    money:30, ranking:180, bestRank:180,
+    wins:0, worldTitles:0, worldFinals:0, totalPrize:0, careerIncome:0,
+    flags:{}, specials:[], timeline:[], lastYearEvents:[],
+    route:null, overall:0, grade:null,
+    retired:false, retireAge:null, career:null, careerSuccess:0, hallOfFame:false,
+    titleAges:[], firstWinAge:null, firstTitleAge:null, maxMoney:0,
+    pointsEarned:0, newAchievements:[], metaSaved:false,
+    married:false, children:0, pending:null, choiceDone:{}, finished:false, title:null,
+    playerSkill:Object.assign({choice:"normal",mini:"normal"},opts.playerSkill||{}),
+    momentum:0, nextChoiceAge:19, lastChoiceAge:0, lastKeyAge:0, keyWins:0,
+    choiceStats:{taken:0,success:0,fail:0},
+    miniStats:{plays:0,best:0,over150:0,perfect:0}
+  };
+  s.talent={};
+  for(const a of ABILITIES){
+    s.talent[a.stat]=rand(0.62,1.40); // 能力ごとの才能係数（育成結果のばらつき）
+    if(a.stat==="experience")s[a.stat]=rand(10,24);
+    else if(a.stat==="stamina")s[a.stat]=rand(48,72);
+    else if(a.stat==="popularity")s[a.stat]=rand(3,14);
+    else s[a.stat]=rand(25,45);
+  }
+  /* 周回特典の適用 */
+  if(perks.talent)for(const k in s.talent)s.talent[k]*=1.04;
+  if(perks.boost)for(const a of SLOT_REELS)s[a.stat]=clamp(s[a.stat]+1,0,100);
+  if(perks.moneyUp)s.money+=500;
+  if(perks.popUp)s.popularity=clamp(s.popularity+12,0,100);
+  if(perks.amulet)s.flags.amulet=true;
+  if(perks.specialTicket){
+    const rarity=Math.random()<0.10?"gold":"blue";
+    const pool=SPECIALS.filter(x=>x.rarity===rarity);
+    const sp=pick(pool);
+    s.specials.push(sp.id);
+    s.flags.ticketSpecial=sp.id;
+  }
+  s.maxMoney=s.money;
+  return s;
+}
+function addTimeline(s,text){
+  s.timeline.push({age:Math.floor(s.age),text});
+}
+function overallOf(s){
+  let sum=0;
+  for(const a of ABILITIES)sum+=s[a.stat]*a.weight;
+  const gold=s.specials.filter(id=>specialById(id).rarity==="gold").length;
+  const red=s.specials.filter(id=>specialById(id).rarity==="red").length;
+  return Math.round((sum+gold*1.2-red*0.8)*10)/10;
+}
+function gradeOf(overall){
+  if(overall>=74)return{grade:"S",label:"S-Class Prodigy"};
+  if(overall>=70)return{grade:"A",label:"A-Class Prospect"};
+  if(overall>=65)return{grade:"B",label:"B-Class Pro Candidate"};
+  if(overall>=57)return{grade:"C",label:"C-Class Raw Talent"};
+  return{grade:"D",label:"D-Class Self-Made Player"};
+}
+
+/* ---------- フェーズ1：育成スロット ---------- */
+function growthFor(stat,entry,s){
+  let base=rand(entry.growth[0],entry.growth[1]);
+  if(base<=0)return base;
+  let factor=clamp((106-s[stat])/56,0.28,1)*((s.talent&&s.talent[stat])||1);
+  if(stat==="stamina")factor=clamp((118-s[stat])/52,0.3,1.15);
+  if(stat==="experience")factor*=0.62; // Game Senseは実戦で伸びる
+  if(stat==="mental")factor*=0.88;
+  if(hasSpecial(s,"practice"))factor*=1.15;
+  if(stat==="accuracy"&&hasSpecial(s,"goldenarm"))factor*=1.25;
+  if(stat==="accuracy"&&hasSpecial(s,"slumpbody"))factor*=0.85;
+  if(stat==="mental"&&hasSpecial(s,"calm"))factor*=1.2;
+  if(stat==="stamina"&&hasSpecial(s,"staminaup"))factor*=1.3;
+  if(stat==="stamina"&&hasSpecial(s,"nightowl"))factor*=0.6;
+  if(stat==="grouping"&&hasSpecial(s,"groupmaster"))factor*=1.25;
+  if(stat==="calculation"&&hasSpecial(s,"calculator"))factor*=1.25;
+  if(stat==="calculation"&&hasSpecial(s,"miscalc"))factor*=0.7;
+  if(stat==="release"&&hasSpecial(s,"softrelease"))factor*=1.25;
+  if(stat==="form"&&hasSpecial(s,"formcraft"))factor*=1.25;
+  return Math.round(base*factor*10)/10;
+}
+function determineSpecial(results,s){
+  const owned=new Set(s.specials);
+  const sCount=results.filter(r=>r.rank==="S").length;
+  const aCount=results.filter(r=>r.rank==="A").length;
+  const fCount=results.filter(r=>r.rank==="F").length;
+  if(fCount>=2&&Math.random()<0.18){
+    if(s.flags.amulet){s.flags.amulet=false;s.flags.amuletUsed=true;return null;}
+    const pool=SPECIALS.filter(x=>x.rarity==="red"&&!owned.has(x.id));
+    if(pool.length)return pick(pool);
+  }
+  let chance=0;
+  if(sCount>=1)chance=0.32;
+  else if(aCount>=3)chance=0.15;
+  if(sCount>=2)chance=0.52;
+  if(Math.random()>=chance)return null;
+  const goldRate=sCount>=2?0.45:sCount>=1?0.30:0.18;
+  const rarity=Math.random()<goldRate?"gold":"blue";
+  let pool=SPECIALS.filter(x=>x.rarity===rarity&&!owned.has(x.id));
+  if(!pool.length)pool=SPECIALS.filter(x=>x.rarity!=="red"&&!owned.has(x.id));
+  return pool.length?pick(pool):null;
+}
+function doTrainingSpin(s){
+  if(s.phase!=="training"||s.spinsLeft<=0)return null;
+  const results=SLOT_REELS.map(reel=>{
+    const entry=weightedPick(RANK_TABLE);
+    return{stat:reel.stat,label:reel.label,icon:reel.icon,rank:entry.rank,growth:growthFor(reel.stat,entry,s)};
+  });
+  for(const r of results)s[r.stat]=clamp(Math.round((s[r.stat]+r.growth)*10)/10,1,100);
+  const sp=determineSpecial(results,s);
+  if(sp){s.specials.push(sp.id);recordSpecialSeen(sp.id);}
+  s.spinsLeft--;s.spinsDone++;
+  s.age=15+s.spinsDone*(3/s.spinsTotal);
+  if(s.spinsLeft<=0){s.age=18;finishTraining(s);}
+  return{results,special:sp};
+}
+function finishTraining(s){
+  s.overall=overallOf(s);
+  const g=gradeOf(s.overall);
+  s.grade=g.grade;s.gradeLabel=g.label;
+  if(s.overall>=72){s.route="Overseas Pro Contract";s.ranking=randInt(55,80);s.money+=220;s.popularity=clamp(s.popularity+16,0,100);s.flags.overseas=true;}
+  else if(s.overall>=66){s.route="Domestic Pro Contract";s.ranking=randInt(85,115);s.money+=120;s.popularity=clamp(s.popularity+10,0,100);}
+  else if(s.overall>=57){s.route="Pro Test Qualifier";s.ranking=randInt(120,150);s.money+=50;s.popularity=clamp(s.popularity+5,0,100);}
+  else{s.route="Amateur Start";s.ranking=randInt(155,185);s.money+=10;}
+  s.bestRank=s.ranking;
+  s.phase="profile";
+  addTimeline(s,`Training complete. Overall ${s.overall} (${g.label}) — ${s.route}. Your pro career begins at world No. ${s.ranking}.`);
+}
+function scoutComment(s){
+  const sorted=[...SLOT_REELS].sort((a,b)=>s[b.stat]-s[a.stat]);
+  const top=sorted[0],low=sorted[sorted.length-1];
+  const golds=s.specials.filter(id=>specialById(id).rarity==="gold").map(id=>specialById(id).name);
+  let text=`${top.icon} ${top.label} (${rankOf(s[top.stat])}) is your greatest weapon. `;
+  if(golds.length)text+=`Your Gold Skill(s) "${golds.join("", "")}" should shine on the biggest stage. `;
+  text+=`${low.label} (${rankOf(s[low.stat])}), on the other hand, needs work. `;
+  if(s.overall>=72)text+="Scouts rate you as a talent who can hold your own overseas.";
+  else if(s.overall>=66)text+="You are ready to compete on the domestic tour right away.";
+  else if(s.overall>=57)text+="A rough diamond who could blossom with polish.";
+  else text+="You start from the bottom, but your ceiling is anyone’s guess.";
+  return text;
+}
+
+/* ---------- 効果適用 ---------- */
+const EFFECT_LABEL={accuracy:"Accuracy",mental:"Mental",stamina:"Stamina",grouping:"Grouping",calculation:"Calculation",
+  release:"Release",experience:"Game Sense",form:"Form",popularity:"Popularity",money:"Money",ranking:"Ranking",momentum:"Momentum",careerSuccess:"Second-Career Success"};
+function applyEffects(s,effects,cat){
+  const applied={};
+  for(const k in effects){
+    let v=effects[k];
+    let delta=Array.isArray(v)?Math.round(rand(v[0],v[1])):v;
+    if(k==="stamina"&&delta<0){
+      if(hasSpecial(s,"ironman"))delta=Math.round(delta*0.5);
+      if(hasSpecial(s,"glass"))delta=Math.round(delta*1.4);
+    }
+    if(cat==="trouble"&&delta<0&&["accuracy","mental"].includes(k)&&hasSpecial(s,"phoenix"))delta=Math.round(delta*0.5);
+    if(k==="popularity"&&delta>0){
+      if(hasSpecial(s,"star"))delta=Math.round(delta*1.5);
+      if(hasSpecial(s,"fan"))delta+=1;
+    }
+    if(k==="money"){
+      if(delta<0&&hasSpecial(s,"frugal"))delta=Math.round(delta*0.5);
+      if(delta>0&&hasSpecial(s,"wasteful"))delta=Math.round(delta*0.7);
+      if(delta<0&&hasSpecial(s,"wasteful"))delta=Math.round(delta*1.3);
+    }
+    applied[k]=delta;
+    s[k]+=delta;
+  }
+  for(const a of ABILITIES)s[a.stat]=clamp(Math.round(s[a.stat]*10)/10,0,100);
+  if(s.momentum!==undefined)s.momentum=clamp(Math.round(s.momentum*10)/10,-8,8);
+  if(s.careerSuccess!==undefined)s.careerSuccess=clamp(Math.round(s.careerSuccess*10)/10,0,100);
+  s.money=Math.max(0,Math.round(s.money));
+  s.ranking=clamp(Math.round(s.ranking),1,200);
+  s.bestRank=Math.min(s.bestRank,s.ranking);
+  return applied;
+}
+function effectsText(applied){
+  return Object.entries(applied).filter(([,v])=>v!==0).map(([k,v])=>{
+    if(k==="money")return`Money ${v>0?"+":""}${fmtMoney(v)}`;
+    if(k==="ranking")return`Ranking ${v<0?"↑"+(-v):"↓"+v}`;
+    return`${EFFECT_LABEL[k]||k}${v>0?"+":""}${v}`;
+  });
+}
+
+/* ---------- 人生イベント（年齢帯別） ---------- */
+function EV(icon,title,cat,minAge,maxAge,text,effects,extra){
+  return Object.assign({icon,title,cat,minAge,maxAge,text,effects:effects||{},weight:10},extra||{});
+}
+const LIFE_EVENTS=[
+  /* Development 18〜25 */
+  EV("🔥","A Fated Rival Appears","people",18,27,"A genius of your generation has emerged. Having someone you refuse to lose to is a blessing.",{mental:[2,4],accuracy:[1,2]}),
+  EV("👴","Meeting a Mentor","people",18,30,"You begin training under a legendary former player. Their lessons run deep.",{accuracy:[2,4],experience:[3,5],form:[1,3]},{flag:"mentor"}),
+  EV("✈️","Inspired Overseas","overseas",18,32,"An overseas tournament let you feel the world standard firsthand.",{accuracy:[1,3],mental:[1,3],money:[-25,-8],stamina:[-5,-2]}),
+  EV("🗣️","Learning the Language","overseas",18,35,"You have been studying the language and can now chat with overseas players.",{mental:[1,3],popularity:[1,2],money:[-8,-3]}),
+  EV("🎯","A New Set of Darts","form",18,45,"You found barrels that suit you perfectly, and your grouping improved dramatically.",{accuracy:[2,4],grouping:[2,4],money:[-10,-4]}),
+  EV("📈","On a Winning Streak","form",18,40,"You keep winning smaller events, and your confidence is growing.",{mental:[2,4],popularity:[2,4]}),
+  EV("💪","Relentless Practice","training",18,38,"You kept up 1,000 practice darts a day. Your form is becoming rock-solid.",{accuracy:[1,3],grouping:[1,3],stamina:[-4,-1]}),
+  EV("🎥","Video Analysis","training",18,45,"You analyzed footage of your throw and fixed a quirk in your release.",{calculation:[2,4],release:[1,3]}),
+  /* Prime 26〜35 */
+  EV("💰","Sponsor Deal Renewed","money",24,42,"Your sponsor contract was renewed on better terms.",{money:[50,120],popularity:[2,4]},{cond:s=>s.popularity>=25}),
+  EV("👕","Merch Selling Well","money",20,50,"Flights bearing your name are selling well.",{money:[15,50],popularity:[1,3]},{cond:s=>s.popularity>=18}),
+  EV("📺","TV Commercial","money",22,45,"You appeared in a commercial for a local company.",{money:[30,80],popularity:[3,6]},{cond:s=>s.popularity>=35}),
+  EV("📱","Going Viral","media",18,45,"A spectacular shot from your match went viral on social media.",{popularity:[5,10],mental:[-2,2]}),
+  EV("🎙️","Interview Feature","media",20,55,"A specialist magazine ran a feature on you — a good chance to look back on your journey.",{popularity:[2,5],mental:[1,3]}),
+  EV("🎬","Documentary Crew","media",24,48,"A documentary crew followed you around. It added pressure, but also plenty of attention.",{popularity:[3,7],stamina:[-4,-1]}),
+  EV("🙌","Meeting the Fans","people",18,60,"You taught darts to kids at a fan event and remembered why you started.",{popularity:[3,6],mental:[1,3]}),
+  EV("🎓","Coaching the Next Generation","people",27,65,"Teaching younger players helped you put your own technique into words.",{experience:[2,4],popularity:[1,3]}),
+  /* トラブル */
+  EV("😱","A Serious Slump","trouble",18,45,"Suddenly you have forgotten how to throw. The board feels a mile away.",{accuracy:[-6,-3],mental:[-7,-3]}),
+  EV("🤕","Shoulder Injury","trouble",18,50,"You hurt your shoulder. No pushing through this one.",{stamina:[-13,-6],accuracy:[-3,-1]}),
+  EV("💥","Damaged Darts","trouble",18,50,"Your beloved barrels were bent in a fall.",{accuracy:[-3,-1],money:[-14,-5]}),
+  EV("📰","Tabloid Scandal","trouble",20,45,"A weekly magazine dug into your private life and stirred up a storm.",{popularity:[-10,-4],mental:[-6,-2]},{cond:s=>s.popularity>=35}),
+  EV("✈️","Travel Trouble","trouble",18,48,"Your flight was cancelled, and you barely made it to the venue in time.",{stamina:[-7,-3],mental:[-3,-1]}),
+  EV("🤒","Under the Weather","trouble",18,65,"You fell ill at the worst possible time.",{stamina:[-9,-4]}),
+  EV("🧾","Scraping Together Travel Funds","money",18,40,"Travel costs piled up, and you had to dip into your savings.",{money:[-35,-12]}),
+  /* 私生活 */
+  EV("❤️","Marriage","private",24,42,"You married the person who has supported you for years. Home is now your anchor.",{mental:[3,6],money:[-40,-15]},{cond:s=>!s.married,flag:"married"}),
+  EV("👶","A Child Is Born","private",25,45,"Your child was born. With more to protect, your resolve hardened.",{mental:[2,5],stamina:[-5,-2],money:[-25,-10]},{cond:s=>s.married&&s.children<2,flag:"child"}),
+  EV("🎣","Recharging with a Hobby","private",18,65,"You went fishing and cleared your head. A well-earned rest.",{stamina:[3,7],mental:[1,4]}),
+  EV("🏠","Homecoming Hero","private",20,65,"A homecoming event was held in your hometown. So many people are rooting for you.",{popularity:[2,5],mental:[2,5]}),
+  /* ベテラン 36〜48 */
+  EV("🧠","Sharper Than Ever","form",34,48,"Your body may be slowing, but your reading of the game is sharper than in your youth.",{calculation:[2,4],experience:[2,4]}),
+  EV("🦵","Fighting Father Time","trouble",36,50,"Fatigue from back-to-back events lingers longer now. Time to rethink how you prepare.",{stamina:[-8,-3],form:[-2,0]}),
+  EV("🌱","Rise of the Next Generation","people",35,50,"A new generation of stars has arrived, and you can feel the changing of the guard.",{mental:[-3,2],popularity:[1,3]}),
+  /* 引退後 */
+  EV("🧑‍🏫","Your Protégé's First Title","career",40,65,"The player you mentored won their first major tournament. You're as proud as if it were your own victory.",{popularity:[3,6],mental:[2,4]},{career:["coach"]}),
+  EV("🎙️","Acclaimed Commentary","career",38,65,"Your insightful commentary earned rave reviews, and invitations to appear keep coming in.",{popularity:[3,6],money:[20,60]},{career:["commentator"]}),
+  EV("🏪","The Shop Is Thriving","career",38,65,"The darts shop you run has become a local mecca for players.",{money:[30,90],popularity:[2,4]},{career:["shop"]}),
+  EV("🏛️","Reforming the Association","career",42,65,"As an association official, you pushed through reforms to the junior development system.",{popularity:[2,5],mental:[1,3]},{career:["association"]}),
+  EV("📱","A Video Goes Viral","career",36,65,"Your technique breakdown video went massively viral.",{popularity:[5,10],money:[20,70]},{career:["youtuber"]}),
+  EV("💼","Honored at Work","career",38,65,"You received an award at work. The focus you built as a competitor is paying off.",{money:[15,40],mental:[1,3]},{career:["company"]}),
+  EV("🏆","Hall of Fame Ceremony","career",50,65,"Your years of achievement were honored at a Hall of Fame induction ceremony.",{popularity:[4,8],mental:[2,5]},{cond:s=>s.hallOfFame}),
+  EV("🩺","Flagged at Your Health Check","trouble",48,65,"Your health checkup raised some flags, prompting you to rethink your lifestyle.",{stamina:[-7,-3],money:[-15,-5]}),
+  EV("🏃","Marathon Finisher","private",45,65,"You finished a city marathon. Your body still has plenty left in it.",{stamina:[3,6],popularity:[1,3]}),
+  EV("👨‍👩‍👧","Time with Family","private",40,65,"You're spending more unhurried time with family, and life feels richer for it.",{mental:[2,5]})
+];
+
+/* ---------- セカンドキャリア ---------- */
+const CAREERS=[
+  {id:"coach",name:"Coach / Instructor",icon:"🧑‍🏫",desc:"Develop the next generation. Game Sense and Popularity help here.",apt:s=>s.experience*0.6+s.popularity*0.4,base:260},
+  {id:"commentator",name:"Commentator / TV Personality",icon:"🎙️",desc:"Provide commentary on TV and streams. Popularity and Calculation help here.",apt:s=>s.popularity*0.7+s.calculation*0.3,base:320},
+  {id:"shop",name:"Darts Shop Owner",icon:"🏪",desc:"Run your own shop. Money and Popularity help here.",apt:s=>clamp(s.money/40,0,60)+s.popularity*0.4,base:300},
+  {id:"association",name:"Association Official",icon:"🏛️",desc:"Grow the sport. Your track record and Mental help here.",apt:s=>s.worldTitles*14+s.wins*0.8+s.mental*0.3,base:240},
+  {id:"youtuber",name:"YouTuber / Streamer",icon:"📱",desc:"Technique videos and match streams. Popularity is everything.",apt:s=>s.popularity*0.85+s.accuracy*0.15,base:280},
+  {id:"company",name:"Company Employee",icon:"💼",desc:"A stable life. Stamina and Mental help here.",apt:s=>s.stamina*0.4+s.mental*0.4+20,base:330}
+];
+const careerById=id=>CAREERS.find(c=>c.id===id);
+
+/* ---------- 競技力・年齢曲線 ---------- */
+function performance(s,world){
+  let p=overallOf(s)+(s.momentum||0);
+  p-=(DIFFICULTY[s.difficulty]||DIFFICULTY.normal).rival;
+  p-=(s.eraLevel||0);
+  if(hasSpecial(s,"precision"))p+=2;
+  if(hasSpecial(s,"groupmaster"))p+=1;
+  if(hasSpecial(s,"concentration"))p+=0.7;
+  if(hasSpecial(s,"leftykiller"))p+=0.7;
+  if(hasSpecial(s,"calculator"))p+=0.5;
+  if(hasSpecial(s,"stagefright"))p-=1.5;
+  if(hasSpecial(s,"miscalc"))p-=0.5;
+  if(world){
+    if(hasSpecial(s,"clutch"))p+=2.5;
+    if(hasSpecial(s,"pressure"))p-=2.5;
+    if(hasSpecial(s,"overseas"))p+=0.8;
+  }
+  if(s.flags.overseas&&s.age<=30)p+=1;
+  return p;
+}
+function ageCurve(s){
+  const age=s.age;
+  const tech=["accuracy","grouping","release","form"];
+  let d={};
+  if(age<=25){for(const t of tech)d[t]=rand(0.3,1.0);d.mental=rand(0.2,0.7);d.stamina=rand(0,0.8);d.calculation=rand(0.4,1.0);d.experience=rand(1.6,2.6);}
+  else if(age<=32){for(const t of tech)d[t]=rand(0,0.45);d.mental=rand(0,0.4);d.stamina=rand(-0.7,0.1);d.calculation=rand(0.4,0.9);d.experience=rand(1.0,1.8);}
+  else if(age<=38){for(const t of tech)d[t]=rand(-0.55,0.05);d.mental=rand(-0.1,0.35);d.stamina=rand(-1.8,-0.7);d.calculation=rand(0.5,1.1);d.experience=rand(0.8,1.5);}
+  else if(age<=45){for(const t of tech)d[t]=rand(-1.3,-0.4);d.mental=rand(-0.35,0.2);d.stamina=rand(-2.8,-1.4);d.calculation=rand(0.2,0.8);d.experience=rand(0.4,1.0);}
+  else{for(const t of tech)d[t]=rand(-1.8,-0.8);d.mental=rand(-0.5,0.1);d.stamina=rand(-3.2,-1.8);d.calculation=rand(0,0.5);d.experience=rand(0.2,0.7);}
+  if(hasSpecial(s,"ironman"))d.stamina*=0.5;
+  if(hasSpecial(s,"glass")&&d.stamina<0)d.stamina*=1.4;
+  for(const k in d)s[k]=clamp(Math.round((s[k]+d[k])*10)/10,0,100);
+}
+
+/* ---------- 選択肢イベント（リスク/リターン・2〜3年に1回） ----------
+   opt.ev / opt.downside はシミュレーション時の「上手い選択」判定用。
+   gamble は成功率が関連能力で変動し、成功/失敗で大きく結果が分かれる。 */
+const CHOICES=[
+ {id:"mentor",icon:"🧑‍🏫",title:"Choosing a Mentor",minAge:19,maxAge:22,
+  text:"Two coaches have offered to take you under their wing: a craftsman who drills the fundamentals, or a renowned coach who knows the world stage.",
+  options:[
+   {label:"Learn the fundamentals from the craftsman",desc:"Steady gains to Form and Accuracy",hint:"The safe choice",ev:6,
+    effects:{form:[3,5],accuracy:[2,4],mental:[1,3]},resultText:"Patient fundamental practice visibly improved the repeatability of your throw."},
+   {label:"Train under the world-renowned coach",desc:"If it clicks, you'll transform overnight. If not, you'll waste valuable time",hint:"Higher Game Sense improves your chances",ev:11,downside:7,
+    gamble:{base:0.52,stat:"experience",statLabel:"Game Sense",
+     success:{text:"The famous coach's guidance clicked, and you grasped what it takes to compete on the world stage!",effects:{experience:[5,8],accuracy:[3,5],mental:[2,4],momentum:2},gainSpecial:"blue"},
+     fail:{text:"The coaching approach didn't suit you, and half a year went to waste.",effects:{mental:[-4,-2],accuracy:[-2,-1],momentum:-2}}}}]},
+ {id:"overseas",icon:"✈️",title:"The Overseas Decision",minAge:20,maxAge:24,cond:s=>!s.flags.overseas,
+  text:"An overseas league has come calling. Dive into a foreign language and environment, or keep building steadily at home?",
+  options:[
+   {label:"Take on the overseas league",desc:"Success means huge growth; failure means homesickness and a slump",hint:"Higher Mental improves your chances",ev:13,downside:9,
+    gamble:{base:0.50,stat:"mental",statLabel:"Mental",
+     success:{text:"Battling elite overseas players took your game to another level!",effects:{accuracy:[3,6],experience:[4,7],money:[60,140],popularity:[4,8],momentum:3},flag:"overseas"},
+     fail:{text:"You never settled in, and came home with your results and confidence both shaken.",effects:{mental:[-6,-3],accuracy:[-3,-1],stamina:[-6,-3],momentum:-3},flag:"overseas"}}},
+   {label:"Build steadily at home",desc:"Solidify your fundamentals in a stable environment",hint:"The safe choice",ev:6,
+    effects:{accuracy:[1,3],form:[2,4],mental:[1,3],money:[10,30]},resultText:"You steadily gained experience on the domestic tour."}]},
+ {id:"formrebuild",icon:"🔧",title:"Rebuilding Your Form",minAge:21,maxAge:30,
+  text:"Your coach proposed a bold overhaul of your throwing form. It might break down temporarily, but it could shatter your ceiling.",
+  options:[
+   {label:"Commit to the form overhaul",desc:"Success breaks your Accuracy and Form ceilings; failure means a long slump",hint:"Higher Form improves your chances",ev:12,downside:10,
+    gamble:{base:0.48,stat:"form",statLabel:"Form",
+     success:{text:"Your new form is complete, and your Grouping improved dramatically!",effects:{accuracy:[4,7],form:[4,6],grouping:[3,5],momentum:3}},
+     fail:{text:"The overhaul went astray, and you even lost your original feel.",effects:{accuracy:[-5,-3],form:[-4,-2],mental:[-3,-1],momentum:-3},gainSpecial:"red"}}},
+   {label:"Keep refining your current form",desc:"Stack up small improvements",hint:"The safe choice",ev:5,
+    effects:{form:[1,3],grouping:[1,3]},resultText:"Repeated fine-tuning made your throw more consistent."}]},
+ {id:"rivalcamp",icon:"⚔️",title:"Training with a Rival",minAge:21,maxAge:32,
+  text:"A rival from your generation invited you to train together. You'll reveal your hand, but the stimulus could be huge.",
+  options:[
+   {label:"Accept the joint training",desc:"Push each other higher, or get your game figured out",hint:"Higher Mental improves your chances",ev:10,downside:6,
+    gamble:{base:0.55,stat:"mental",statLabel:"Mental",
+     success:{text:"Training with your rival sharpened your competitive instincts!",effects:{experience:[3,6],mental:[3,5],accuracy:[2,4],momentum:2}},
+     fail:{text:"Your weaknesses were studied thoroughly, and matches against them became a struggle.",effects:{mental:[-4,-2],momentum:-2,ranking:[4,9]}}}},
+   {label:"Practice alone in silence",desc:"Stick to your own pace",hint:"The safe choice",ev:5,
+    effects:{accuracy:[1,3],calculation:[1,3]},resultText:"You faced your weaknesses head-on in solo practice."}]},
+ {id:"sponsor",icon:"🤝",title:"Sponsor Contract Terms",minAge:22,maxAge:34,
+  text:"A major sponsor is offering a contract. The terms are generous, but ad shoots and events will eat into practice time.",
+  options:[
+   {label:"Sign the lucrative deal",desc:"Income and Popularity soar, but practice may suffer",hint:"Higher Stamina makes it easier to juggle both",ev:10,downside:7,
+    gamble:{base:0.55,stat:"stamina",statLabel:"Stamina",
+     success:{text:"Sponsor support enriched your tour schedule, and your game improved too!",effects:{money:[250,450],popularity:[6,11],momentum:2}},
+     fail:{text:"Your packed schedule squeezed out practice, and your results dropped.",effects:{money:[200,350],popularity:[4,8],accuracy:[-4,-2],stamina:[-6,-3],momentum:-3}}}},
+   {label:"Take a smaller, competition-first deal",desc:"Modest income, but your practice time stays protected",hint:"The safe choice",ev:6,
+    effects:{money:[60,120],accuracy:[1,3]},resultText:"You received support while keeping your practice time intact."}]},
+ {id:"連戦",icon:"🔥",title:"A Grueling Tournament Run",minAge:22,maxAge:40,repeat:true,cooldown:3,
+  text:"Chasing the overseas tour could earn prize money and ranking points, but the physical toll is heavy.",
+  options:[
+   {label:"Push through the back-to-back events",desc:"Success sends your ranking soaring, but injury is a risk",hint:"Higher Stamina improves your chances",ev:11,downside:9,
+    gamble:{base:0.52,stat:"stamina",statLabel:"Stamina",
+     success:{text:"You battled through the schedule and your ranking jumped!",effects:{ranking:[-16,-8],money:[150,300],experience:[2,4],momentum:3}},
+     fail:{text:"Fatigue piled up, you hurt your shoulder, and had to withdraw.",effects:{stamina:[-12,-7],accuracy:[-3,-1],ranking:[6,14],momentum:-3}}}},
+   {label:"Pick your events and prepare carefully",desc:"Protect your body and focus on target events",hint:"The safe choice",ev:5,
+    effects:{stamina:[3,6],mental:[1,3]},resultText:"You entered the season in peak condition."}]},
+ {id:"customdarts",icon:"🎯",title:"Custom-Made Darts",minAge:23,maxAge:36,
+  text:"A craftsman can make you fully custom barrels. They won't be cheap, but they could become a weapon made just for you.",
+  options:[
+   {label:"Commission expensive custom barrels",desc:"Success improves Release and Grouping",hint:"Higher Release improves your chances",ev:9,downside:5,
+    gamble:{base:0.55,stat:"release",statLabel:"Release",
+     success:{text:"The finished barrels feel like they melt into your hand!",effects:{release:[3,5],grouping:[3,5],accuracy:[2,3],money:[-120,-70],momentum:2}},
+     fail:{text:"They never felt right, and you went back to your old darts.",effects:{money:[-120,-70],mental:[-2,-1]}}}},
+   {label:"Tune an off-the-shelf model",desc:"Fine-tune while keeping costs down",hint:"The safe choice",ev:4,
+    effects:{grouping:[1,2],money:[-20,-5]},resultText:"You dialed in your setup and found a good feel."}]},
+ {id:"media",icon:"📺",title:"Media Spotlight",minAge:25,maxAge:34,
+  text:"A national TV show wants to follow you for a feature. Your profile would rise, but practice time would suffer.",
+  options:[
+   {label:"Accept and show the world your appeal",desc:"Popularity and income grow, but preparation may suffer",hint:"Higher Mental improves your chances",ev:10,downside:6,
+    gamble:{base:0.56,stat:"mental",statLabel:"Mental",
+     success:{text:"The show became a sensation, and your fanbase exploded!",effects:{popularity:[9,15],money:[100,220],momentum:2}},
+     fail:{text:"Media duties overwhelmed you, leaving you underprepared for a key tournament.",effects:{popularity:[6,10],money:[60,120],accuracy:[-3,-1],stamina:[-5,-2],momentum:-2}}}},
+   {label:"Decline and focus on competing",desc:"Focus on preparation and polish your technique",hint:"The safe choice",ev:6,
+    effects:{accuracy:[2,3],grouping:[1,3],mental:[1,3]},resultText:"You honed your technique in a quiet environment."}]},
+ {id:"bigtransfer",icon:"🌍",title:"Transfer to an Overseas Giant",minAge:25,maxAge:33,
+  text:"An overseas powerhouse wants to sign you. It's a chance to get closer to the top of the world, but the competition is fierce.",
+  options:[
+   {label:"Take the transfer challenge",desc:"Success takes you to world level; failure costs you playing time",hint:"Higher Game Sense improves your chances",ev:13,downside:10,
+    gamble:{base:0.47,stat:"experience",statLabel:"Game Sense",
+     success:{text:"Forged among elite players, you gained the strength to fight on the world stage!",effects:{experience:[4,7],accuracy:[2,4],ranking:[-14,-7],money:[150,300],momentum:3},flag:"overseas"},
+     fail:{text:"You lost out in the competition and spent your days warming the bench.",effects:{mental:[-5,-3],ranking:[8,16],momentum:-3}}}},
+   {label:"Stay and lead your current team",desc:"Deliver results where you're trusted",hint:"The safe choice",ev:6,
+    effects:{mental:[2,4],popularity:[3,6],money:[40,90]},resultText:"You led the team as its ace."}]},
+ {id:"pain",icon:"🩹",title:"Dealing with Shoulder Pain",minAge:26,maxAge:42,repeat:true,cooldown:4,
+  text:"Your shoulder doesn't feel right. With a big tournament approaching, rest up or play through the pain?",
+  options:[
+   {label:"Play through the pain",desc:"A good result boosts your reputation, but it could get worse",hint:"Higher Stamina improves your chances",ev:9,downside:11,
+    gamble:{base:0.50,stat:"stamina",statLabel:"Stamina",
+     success:{text:"You endured the pain, posted a strong result, and your stock rose!",effects:{ranking:[-10,-5],popularity:[4,7],money:[80,160],momentum:2}},
+     fail:{text:"You made the shoulder worse and faced a long spell on the sidelines.",effects:{stamina:[-14,-8],accuracy:[-4,-2],ranking:[10,18],momentum:-3},gainSpecial:"red"}}},
+   {label:"Rest and focus on treatment",desc:"Miss the event, but rebuild your body",hint:"The safe choice",ev:5,
+    effects:{stamina:[5,9],ranking:[3,7]},resultText:"You healed properly and returned in peak condition."}]},
+ {id:"mentalcoach",icon:"🧠",title:"Hiring a Mental Coach",minAge:27,maxAge:38,
+  text:"Hire a sports psychology specialist, or stick with your own way of preparing?",
+  options:[
+   {label:"Hire a mental coach",desc:"Success means no more crumbling on the big stage",hint:"Lower Mental means more room to grow",ev:10,downside:4,
+    gamble:{base:0.58,stat:"mental",statLabel:"Mental",
+     success:{text:"You learned how to live with pressure!",effects:{mental:[5,8],experience:[2,4],money:[-80,-40],momentum:2},removeRed:true},
+     fail:{text:"It wasn't a good fit, and the fees just piled up.",effects:{money:[-80,-40],mental:[-1,0]}}}},
+   {label:"Stick with your own routine",desc:"Find your own answers through experience",hint:"The safe choice",ev:5,
+    effects:{mental:[1,3],experience:[1,3]},resultText:"Your personal routine is taking shape."}]},
+ {id:"style",icon:"🧍",title:"Changing Your Play Style",minAge:31,maxAge:38,
+  text:"You're starting to feel your stamina fade. Stay a power player, or reinvent yourself around reading the game and precision?",
+  options:[
+   {label:"Reinvent yourself as a technician",desc:"Success extends your career; failure leaves you in between styles",hint:"Higher Calculation improves your chances",ev:11,downside:7,
+    gamble:{base:0.54,stat:"calculation",statLabel:"Calculation",
+     success:{text:"Your cerebral game is complete, with a veteran's polish!",effects:{calculation:[4,7],experience:[3,6],accuracy:[1,3],stamina:[2,5],momentum:2}},
+     fail:{text:"The transition stalled halfway, and your strengths were diluted.",effects:{accuracy:[-3,-1],mental:[-3,-1],momentum:-2}}}},
+   {label:"Stick with your style",desc:"Trust your own darts",hint:"The safe choice",ev:6,
+    effects:{mental:[3,6],accuracy:[1,3],stamina:[-4,-1]},resultText:"Fans loved that you stayed true to your style."}]},
+ {id:"junior",icon:"🌱",title:"Rise of the Next Generation",minAge:33,maxAge:42,
+  text:"A talented youngster has appeared. Teach them your craft, or leave them behind as a rival?",
+  options:[
+   {label:"Mentor the youngster while competing",desc:"Teaching deepens your own understanding",hint:"Higher Game Sense improves your chances",ev:9,downside:5,
+    gamble:{base:0.56,stat:"experience",statLabel:"Game Sense",
+     success:{text:"Teaching refined your own game as well!",effects:{calculation:[3,5],experience:[3,5],popularity:[4,7],momentum:2}},
+     fail:{text:"The youngster overtook you with ease, and anxiety crept in.",effects:{mental:[-4,-2],ranking:[5,10],momentum:-2}}}},
+   {label:"Focus on your own game",desc:"You're not stepping aside yet",hint:"The safe choice",ev:6,
+    effects:{accuracy:[2,3],mental:[2,4],stamina:[-3,-1]},resultText:"You kept showing a veteran's pride."}]},
+ {id:"lastpush",icon:"🏁",title:"One Last Challenge",minAge:36,maxAge:45,
+  text:"The twilight of your career. Push your body for one last shot at the world, or plan a graceful path to retirement?",
+  options:[
+   {label:"Make one final push for the world",desc:"Success is a glorious finale; failure pushes your body past its limit",hint:"Higher Mental improves your chances",ev:11,downside:9,
+    gamble:{base:0.47,stat:"mental",statLabel:"Mental",
+     success:{text:"A veteran's pride stunned the world!",effects:{ranking:[-14,-7],popularity:[6,10],money:[120,240],momentum:3}},
+     fail:{text:"Your body gave out, and you could no longer throw properly.",effects:{stamina:[-12,-7],accuracy:[-3,-1],momentum:-3}}}},
+   {label:"Plan your path to retirement",desc:"Protect your body and prepare a graceful exit",hint:"The safe choice",ev:5,
+    effects:{stamina:[3,6],popularity:[2,5],money:[30,70]},resultText:"It became a season of gratitude to your fans."}]},
+ {id:"shopexpand",icon:"🏪",title:"A Chance to Expand",minAge:50,maxAge:62,retiredOnly:true,
+  text:"An opportunity to expand your post-retirement business has arrived. Invest and grow, or play it safe?",
+  options:[
+   {label:"Invest boldly",desc:"Success could bring big earnings",hint:"Higher Calculation improves your chances",ev:10,downside:8,
+    gamble:{base:0.52,stat:"calculation",statLabel:"Calculation",
+     success:{text:"The business took off and your income soared!",effects:{money:[400,800],careerSuccess:[6,10],popularity:[3,6]}},
+     fail:{text:"The investment backfired and you took a loss.",effects:{money:[-350,-150],careerSuccess:[-6,-3]}}}},
+   {label:"Play it safe",desc:"Keep life stable",hint:"The safe choice",ev:5,
+    effects:{money:[40,90],careerSuccess:[1,3]},resultText:"Calm, stable days continued."}]},
+ {id:"disciple",icon:"🧑‍🏫",title:"Raising a Protégé",minAge:52,maxAge:64,retiredOnly:true,
+  text:"A talented young player wants to become your disciple. Commit to developing them, or prioritize your own time?",
+  options:[
+   {label:"Commit to mentoring them",desc:"Success sees your protégé shine on the world stage",hint:"Higher Game Sense improves your chances",ev:10,downside:4,
+    gamble:{base:0.56,stat:"experience",statLabel:"Game Sense",
+     success:{text:"Your protégé starred at a world tournament, raising your name as a mentor!",effects:{popularity:[6,10],careerSuccess:[6,10],money:[80,180]}},
+     fail:{text:"Your protégé plateaued, and the time simply slipped away.",effects:{careerSuccess:[-3,-1],stamina:[-4,-2]}}}},
+   {label:"Prioritize your own time",desc:"Enjoy hobbies and family time",hint:"The safe choice",ev:5,
+    effects:{stamina:[2,5],mental:[2,4]},resultText:"You enjoyed a fulfilling second life."}]}
+];
+function choiceChance(s,opt){
+  if(!opt.gamble)return 1;
+  const stat=s[opt.gamble.stat]||50;
+  return clamp(opt.gamble.base+(stat-65)*0.006,0.15,0.92);
+}
+function optionValue(s,opt){
+  if(!opt.gamble)return opt.ev||0;
+  const c=choiceChance(s,opt);
+  // 世界王者という大きな upside があるため、成功時の価値を重く見る
+  return (opt.ev||0)*c*1.8-(opt.downside||0)*(1-c);
+}
+function chooseOptionIndex(s,choice){
+  const skill=(s.playerSkill&&s.playerSkill.choice)||"normal";
+  if(skill==="random")return Math.random()<0.5?0:1;
+  const vals=choice.options.map(o=>optionValue(s,o));
+  if(skill==="smart")return vals[0]>=vals[1]?0:1;
+  if(skill==="poor"){
+    // 下手な選択：成功率の低い賭けに乗り、高い賭けを見送る
+    const gi=choice.options.findIndex(o=>o.gamble);
+    if(gi>=0)return choiceChance(s,choice.options[gi])<0.54?gi:1-gi;
+    return vals[0]<=vals[1]?0:1;
+  }
+  // normal：期待値の高い方を7割で選ぶ
+  const best=vals[0]>=vals[1]?0:1;
+  return Math.random()<0.55?best:1-best;
+}
+function choiceForYear(s){
+  if(s.finished)return null;
+  if(s.retired){
+    if(s.age<(s.nextChoiceAge||0))return null;
+    const pool=CHOICES.filter(c=>c.retiredOnly&&s.age>=c.minAge&&s.age<=c.maxAge&&!s.choiceDone[c.id]);
+    return pool.length?pool[0]:null;
+  }
+  if(s.age<19||s.age>45)return null;
+  if(s.age<(s.nextChoiceAge||19))return null;
+  const pool=CHOICES.filter(c=>{
+    if(c.retiredOnly)return false;
+    if(s.age<c.minAge||s.age>c.maxAge)return false;
+    if(c.cond&&!c.cond(s))return false;
+    if(c.repeat){
+      const last=s.choiceDone[c.id];
+      if(last&&s.age-last<(c.cooldown||3))return false;
+    }else if(s.choiceDone[c.id])return false;
+    return true;
+  });
+  if(!pool.length){s.nextChoiceAge=s.age+1;return null;}
+  return pick(pool);
+}
+
+/* ---------- 1年のシミュレーション ---------- */
+function pickLifeEvent(s){
+  const pool=LIFE_EVENTS.filter(e=>{
+    if(s.age<e.minAge||s.age>e.maxAge)return false;
+    if(e.career&&!(s.career&&e.career.includes(s.career)))return false;
+    if(e.cat==="career"&&!s.retired)return false;
+    if(s.retired&&["training","overseas"].includes(e.cat))return false;
+    if(e.cond&&!e.cond(s))return false;
+    return true;
+  });
+  if(!pool.length)return null;
+  let items=pool.map(e=>({e,weight:e.weight}));
+  if(hasSpecial(s,"slumpbody"))items.forEach(x=>{if(x.e.cat==="trouble")x.weight*=1.7;});
+  return weightedPick(items).e;
+}
+function applyLifeEvent(s,ev,events){
+  const applied=applyEffects(s,ev.effects,ev.cat);
+  if(ev.flag==="married")s.married=true;
+  if(ev.flag==="child")s.children++;
+  if(ev.flag)s.flags[ev.flag]=true;
+  events.push({icon:ev.icon,title:ev.title,text:ev.text,effects:effectsText(applied),
+    tone:ev.cat==="trouble"?"bad":(["form","money","career"].includes(ev.cat)?"good":"")});
+  addTimeline(s,`${ev.icon} ${ev.title}: ${ev.text}`);
+}
+function simulateSeason(s,interactive){
+  const events=[];
+  const age=s.age;
+  if(!s.retired){
+    if([26,34,42].includes(age)){
+      s.eraLevel=rand(-3,3.5);
+      if(s.eraLevel>=2.8){
+        events.push({icon:"⚔️",title:"Rise of a Golden Generation",text:"Geniuses have emerged all over the world at once. Winning just got a lot harder.",effects:[],tone:"bad"});
+        addTimeline(s,"⚔️ A golden generation has risen, raising the world standard.");
+      }else if(s.eraLevel<=-1){
+        events.push({icon:"🍃",title:"A Generational Lull",text:"Top players are retiring one after another, opening the path to the summit a little.",effects:[],tone:"good"});
+        addTimeline(s,"🍃 In this generational lull, the world crown feels closer.");
+      }
+    }
+    ageCurve(s);
+    const perf=performance(s,false)+gauss()*4.5;
+    // Ranking
+    const target=clamp(Math.round(152-(perf-50)*3.3+gauss()*7),1,190);
+    s.ranking=clamp(Math.round(s.ranking*0.45+target*0.55),1,200);
+    s.bestRank=Math.min(s.bestRank,s.ranking);
+    // ツアー優勝
+    const pWin=clamp((perf-71)/62,0.008,0.40);
+    let wins=0;
+    for(let i=0;i<6;i++)if(Math.random()<pWin)wins++;
+    s.wins+=wins;
+    if(wins>0&&s.firstWinAge===null)s.firstWinAge=age;
+    // 怪我
+    let injuryP=0.07+(age>35?0.05:0)+(s.stamina<35?0.07:0);
+    if(hasSpecial(s,"ironman"))injuryP*=0.45;
+    if(hasSpecial(s,"glass"))injuryP*=1.8;
+    const injured=Math.random()<injuryP;
+    if(injured){
+      const applied=applyEffects(s,{stamina:[-12,-6],accuracy:[-3,-1]},"trouble");
+      events.push({icon:"🤕",title:"Sidelined by Injury",text:"A shoulder injury forced you out for several months.",effects:effectsText(applied),tone:"bad"});
+      addTimeline(s,"🤕 Sidelined by injury.");
+      s.ranking=clamp(s.ranking+randInt(4,14),1,200);
+    }
+    // 賞金・収入
+    let prize=wins*randInt(70,130)+Math.max(0,80-s.ranking)*rand(2.0,4.5)+s.popularity*rand(1.0,2.6);
+    if(s.flags.overseas)prize*=1.25;
+    prize=Math.round(prize);
+    s.money+=prize;s.totalPrize+=prize;
+    const living=randInt(170,280);
+    s.money=Math.max(0,s.money-living);
+    // Popularity変動
+    let popDelta=wins*rand(1,2.5)+(s.ranking<=10?rand(2,5):s.ranking<=30?rand(0,2):rand(-2,0));
+    if(hasSpecial(s,"star")&&popDelta>0)popDelta*=1.5;
+    s.popularity=clamp(Math.round((s.popularity+popDelta)*10)/10,0,100);
+    const resultText=wins>0?`Won ${wins} tour event(s) and finished ranked No. ${s.ranking} in the world. Annual income: ${fmtMoney(prize)}.`
+      :`No title this season; world ranking No. ${s.ranking}. Annual income: ${fmtMoney(prize)}.`;
+    events.unshift({icon:wins>0?"🏆":"🎯",title:`Season at Age ${age}`,text:resultText,effects:[],tone:wins>0?"good":""});
+    addTimeline(s,`🎯 Age ${age}: ${resultText}`);
+    // 世界選手権
+    const wperf=performance(s,true)+gauss()*4;
+    let finalP=0;
+    if(s.ranking<=40&&!injured)finalP=clamp((wperf-72)/28,0.015,0.52);
+    if(Math.random()<finalP){
+      s.worldFinals++;
+      if(interactive){
+        s.pending={type:"minigame",kind:"world",age,events};
+        return{events,pending:s.pending};
+      }
+      const score=autoMiniScore(s,true);
+      resolveWorldFinal(s,score,events);
+    }else if(!injured&&age<=45&&s.ranking<=85&&age-(s.lastKeyAge||0)>=3&&Math.random()<0.70){
+      // 年1回程度の節目：グランドマスターズ決勝（ミニゲーム）
+      s.lastKeyAge=age;
+      if(interactive){
+        s.pending={type:"minigame",kind:"key",age,events};
+        return{events,pending:s.pending};
+      }
+      resolveKeyTournament(s,autoMiniScore(s,false),events);
+    }else if(s.ranking<=16&&Math.random()<0.5){
+      events.push({icon:"🌍",title:"World Championship Last 16",text:"You reached the last 16 at the World Championship. The summit is still a little further away.",effects:[],tone:""});
+      addTimeline(s,"🌍 World Championship last 16.");
+      const p=randInt(60,140);s.money+=p;s.totalPrize+=p;
+    }
+  }else{
+    // セカンドキャリア
+    const c=careerById(s.career);
+    const apt=c?c.apt(s):40;
+    const growth=clamp((apt-72)/20+gauss()*1.2,-2,1.7);
+    s.careerSuccess=clamp(Math.round((s.careerSuccess+growth)*10)/10,0,100);
+    let income=Math.round((c?c.base:250)*0.82*(0.5+s.careerSuccess/130)*rand(0.85,1.2));
+    if(hasSpecial(s,"wasteful"))income=Math.round(income*0.85);
+    s.money+=income;s.careerIncome+=income;
+    s.money=Math.max(0,s.money-randInt(210,330));
+    ageCurve(s);
+    if(age===60&&!s.hallOfFame&&(s.worldTitles>=3||s.wins>=38||(s.bestRank<=1&&s.wins>=22))){
+      s.hallOfFame=true;
+      events.push({icon:"🏆",title:"Hall of Fame Induction",text:"Your years of achievement were honored with induction into the Darts Hall of Fame.",effects:[],tone:"good"});
+      addTimeline(s,"🏆 Inducted into the Darts Hall of Fame.");
+    }
+    events.unshift({icon:c?c.icon:"💼",title:`Age ${age} · ${c?c.name:"Second Career"}`,
+      text:`In your role as ${c?c.name:"a professional"}, you are ${s.careerSuccess>=70?"enjoying great success":s.careerSuccess>=45?"making steady progress":"still finding your way through trial and error"}. Annual income: ${fmtMoney(income)}.`,
+      effects:[],tone:s.careerSuccess>=60?"good":""});
+    addTimeline(s,`${c?c.icon:"💼"} Age ${age}: Working as ${c?c.name:""}. Annual income: ${fmtMoney(income)}.`);
+  }
+  // ランダムイベント1〜2件
+  const n=Math.random()<0.55?2:1;
+  for(let i=0;i<n;i++){
+    const ev=pickLifeEvent(s);
+    if(ev)applyLifeEvent(s,ev,events);
+  }
+  return{events,pending:null};
+}
+function recordMini(s,score){
+  if(!s.miniStats)s.miniStats={plays:0,best:0,over150:0,perfect:0};
+  s.miniStats.plays++;
+  s.miniStats.best=Math.max(s.miniStats.best,score);
+  if(score>=150)s.miniStats.over150++;
+  if(score>=180)s.miniStats.perfect++;
+}
+/* 自動ミニゲーム得点：タイミングの上手さ（playerSkill.mini）が主役、能力は補助 */
+function autoMiniScore(s,world){
+  const perf=performance(s,world);
+  const skill=(s.playerSkill&&s.playerSkill.mini)||"normal";
+  const offset=skill==="skilled"?12:skill==="poor"?-14:0;
+  const mean=72+(perf-70)*1.25+offset;
+  return clamp(Math.round(mean+gauss()*15),0,180);
+}
+function worldWinThreshold(s){
+  let t=114+(DIFFICULTY[s.difficulty]||DIFFICULTY.normal).threshold;
+  if(hasSpecial(s,"clutch"))t-=8;
+  if(hasSpecial(s,"pressure"))t+=8;
+  if(hasSpecial(s,"leftykiller"))t-=3;
+  return t;
+}
+function keyThreshold(s){
+  let t=101+(DIFFICULTY[s.difficulty]||DIFFICULTY.normal).rival*2+(s.eraLevel||0)*1.5;
+  if(hasSpecial(s,"leftykiller"))t-=4;
+  if(hasSpecial(s,"stagefright"))t+=4;
+  return Math.round(clamp(t,90,114));
+}
+function resolveKeyTournament(s,score,events){
+  recordMini(s,score);
+  const threshold=keyThreshold(s);
+  if(score>=threshold){
+    s.keyWins=(s.keyWins||0)+1;
+    s.wins++;
+    if(s.firstWinAge===null)s.firstWinAge=s.age;
+    const prize=Math.round(rand(300,620));
+    s.money+=prize;s.totalPrize+=prize;
+    s.ranking=clamp(s.ranking-randInt(6,12),1,200);s.bestRank=Math.min(s.bestRank,s.ranking);
+    s.popularity=clamp(s.popularity+rand(4,8),0,100);
+    s.experience=clamp(s.experience+rand(1,3),0,100);
+    s.momentum=clamp((s.momentum||0)+2.2,-8,8);
+    events.push({icon:"🏟️",title:"Grand Masters Champion!",text:`You scored ${score} points in the final, beat a higher-ranked opponent, and took the title. Your ranking jumped and momentum is building. Prize money: ${fmtMoney(prize)}.`,effects:[],tone:"good"});
+    addTimeline(s,`🏟️ Age ${s.age}: Won the Grand Masters (${score} points).`);
+    return true;
+  }
+  if(score>=threshold-18){
+    const prize=randInt(90,200);
+    s.money+=prize;s.totalPrize+=prize;
+    s.ranking=clamp(s.ranking-randInt(3,7),1,200);s.bestRank=Math.min(s.bestRank,s.ranking);
+    s.momentum=clamp((s.momentum||0)+1.2,-8,8);
+    events.push({icon:"🏟️",title:"Grand Masters Runner-Up",text:`${score} points in the final. So close, but your reputation rose. Prize money: ${fmtMoney(prize)}.`,effects:[],tone:""});
+    addTimeline(s,`🏟️ Age ${s.age}: Grand Masters runner-up (${score} points).`);
+    return false;
+  }
+  s.ranking=clamp(s.ranking+randInt(4,8),1,200);
+  s.popularity=clamp(s.popularity-rand(2,5),0,100);
+  s.mental=clamp(s.mental-rand(1,3),0,100);
+  s.momentum=clamp((s.momentum||0)-2,-8,8);
+  events.push({icon:"💥",title:"Grand Masters Rout",text:`A collapse to ${score} points in the final. Both your ranking and momentum took a big hit.`,effects:[],tone:"bad"});
+  addTimeline(s,`💥 Age ${s.age}: Heavily beaten in the Grand Masters final (${score} points).`);
+  return false;
+}
+function resolveWorldFinal(s,score,events){
+  recordMini(s,score);
+  const threshold=worldWinThreshold(s);
+  if(score>=threshold){
+    s.worldTitles++;
+    s.titleAges.push(s.age);
+    if(s.firstTitleAge===null)s.firstTitleAge=s.age;
+    const prize=Math.round(rand(700,1200)*(hasSpecial(s,"overseas")?1.2:1));
+    s.money+=prize;s.totalPrize+=prize;
+    s.ranking=Math.min(s.ranking,randInt(1,4));s.bestRank=Math.min(s.bestRank,s.ranking);
+    s.popularity=clamp(s.popularity+rand(6,12),0,100);
+    s.momentum=clamp((s.momentum||0)+4,-8,8);
+    events.push({icon:"👑",title:"World Champion!",text:`You scored ${score} points in the final and claimed the world crown. Prize money: ${fmtMoney(prize)}.`,effects:[],tone:"good"});
+    addTimeline(s,`👑 Age ${s.age}: Won the World Championship and became world champion!`);
+    return true;
+  }
+  const prize=randInt(220,420);
+  s.money+=prize;s.totalPrize+=prize;
+  s.popularity=clamp(s.popularity+rand(2,5),0,100);
+  if(score<threshold-35){
+    s.ranking=clamp(s.ranking+randInt(3,8),1,200);
+    s.momentum=clamp((s.momentum||0)-2.5,-8,8);
+    events.push({icon:"🥈",title:"World Championship Runner-Up",text:`You couldn't find your game in the final, scoring ${score} points in a clear defeat. Prize money: ${fmtMoney(prize)}.`,effects:[],tone:"bad"});
+  }else{
+    s.momentum=clamp((s.momentum||0)+1,-8,8);
+    events.push({icon:"🥈",title:"World Championship Runner-Up",text:`${score} points in the final. The world crown was just out of reach. Prize money: ${fmtMoney(prize)}.`,effects:[],tone:""});
+  }
+  addTimeline(s,`🥈 Age ${s.age}: World Championship runner-up.`);
+  return false;
+}
+function finalizeYear(s,events){
+  s.lastYearEvents=events;
+  s.momentum=clamp(Math.round((s.momentum||0)*0.55*10)/10,-8,8);
+  s.maxMoney=Math.max(s.maxMoney||0,s.money);
+  if(s.age>=65){
+    s.age=65;finishLife(s);return;
+  }
+  s.age++;
+  // 引退判定（次のシーズン前）
+  if(!s.retired){
+    const perf=performance(s,false);
+    const forced=s.age>=49||(s.age>=38&&s.stamina<=3);
+    const eligible=s.age>=37&&(perf<66||s.stamina<30||s.age>=44);
+    if(forced||eligible){
+      s.pending={type:"retire",forced,perf:Math.round(perf)};
+    }
+  }
+}
+function advanceYear(s,interactive){
+  if(s.finished||s.phase!=="life")return{events:[],pending:s.pending};
+  if(s.pending)return{events:s.lastYearEvents,pending:s.pending};
+  const choice=choiceForYear(s);
+  if(choice&&interactive){
+    s.pending={type:"choice",choice};
+    return{events:[],pending:s.pending};
+  }
+  if(choice&&!interactive){
+    resolveChoice(s,choice,chooseOptionIndex(s,choice));
+  }
+  const res=simulateSeason(s,interactive);
+  if(res.pending)return res;
+  finalizeYear(s,res.events);
+  return{events:res.events,pending:s.pending};
+}
+function resolveChoice(s,choice,idx){
+  const opt=choice.options[idx];
+  if(choice.repeat)s.choiceDone[choice.id]=s.age;
+  else s.choiceDone[choice.id]=true;
+  s.lastChoiceAge=s.age;
+  s.nextChoiceAge=s.age+randInt(2,3);
+  if(!s.choiceStats)s.choiceStats={taken:0,success:0,fail:0};
+  s.choiceStats.taken++;
+  let outcome=null,success=true,chance=null;
+  if(opt.gamble){
+    chance=choiceChance(s,opt);
+    success=Math.random()<chance;
+    outcome=success?opt.gamble.success:opt.gamble.fail;
+    if(success)s.choiceStats.success++;else s.choiceStats.fail++;
+  }
+  const rawEffects=(outcome&&outcome.effects)||opt.effects||{};
+  // 安全策の伸びは控えめに、賭け成功の伸びは大きく、失敗はそのまま痛い
+  const abilityKeys=["accuracy","mental","stamina","grouping","calculation","release","experience","form"];
+  const scale=opt.gamble?(success?1.1:0.95):0.5;
+  const effects={};
+  for(const k in rawEffects){
+    const v=rawEffects[k];
+    if(abilityKeys.includes(k)){
+      effects[k]=Array.isArray(v)?[Math.round(v[0]*scale),Math.round(v[1]*scale)]:Math.round(v*scale);
+    }else effects[k]=v;
+  }
+  const applied=applyEffects(s,effects,"choice");
+  const flag=(outcome&&outcome.flag)||opt.flag;
+  if(flag)s.flags[flag]=true;
+  let specialGained=null,specialRemoved=null;
+  const gain=(outcome&&outcome.gainSpecial)||opt.gainSpecial;
+  if(gain){
+    if(gain==="red"&&s.flags.amulet){s.flags.amulet=false;s.flags.amuletUsed=true;}
+    else{
+      const pool=SPECIALS.filter(x=>x.rarity===gain&&!s.specials.includes(x.id));
+      if(pool.length){const sp=pick(pool);s.specials.push(sp.id);recordSpecialSeen(sp.id);specialGained=sp;}
+    }
+  }
+  if(outcome&&outcome.removeRed){
+    const reds=s.specials.filter(id=>specialById(id).rarity==="red");
+    if(reds.length){
+      const id=pick(reds);
+      s.specials=s.specials.filter(x=>x!==id);
+      specialRemoved=specialById(id);
+    }
+  }
+  const text=(outcome&&outcome.text)||opt.resultText||(opt.label+" was chosen.");
+  addTimeline(s,`${choice.icon} ${choice.title}: Chose "${opt.label}". ${text}`);
+  return{applied,opt,success,chance,text,specialGained,specialRemoved};
+}
+function doRetire(s){
+  s.retired=true;s.retireAge=s.age;
+  s.nextChoiceAge=s.age+randInt(3,5);
+  addTimeline(s,`🎯 Retired from professional play at age ${s.age}. Career total: ${s.wins} tour wins and ${s.worldTitles} world titles.`);
+  s.pending={type:"career"};
+}
+function chooseCareer(s,careerId){
+  s.career=careerId;
+  const c=careerById(careerId);
+  s.careerSuccess=clamp(Math.round(c.apt(s)*0.42),5,70);
+  addTimeline(s,`${c.icon} Chose "${c.name}" as a second career.`);
+  s.pending=null;
+}
+function lifeTitle(s){
+  if(s.worldTitles>=5)return"👑 Legend";
+  if(s.worldTitles>=1&&s.careerSuccess>=65)return"🌟 Champion & Success Story";
+  if(s.worldTitles>=1)return"🏆 World Champion";
+  if(s.hallOfFame)return"🏛️ Hall of Fame Player";
+  if(s.wins>=18)return"🎯 Clutch Performer";
+  if(s.careerSuccess>=78)return"💼 Second-Career Success";
+  if(s.popularity>=78)return"🎢 Roller-Coaster Fan Favorite";
+  if(s.bestRank<=10)return"🔥 World-Class Top Player";
+  return"🧑‍🏫 Seasoned Craftsman";
+}
+function finishLife(s){
+  s.finished=true;s.phase="ending";s.title=lifeTitle(s);
+  s.maxMoney=Math.max(s.maxMoney||0,s.money);
+  finalizeMeta(s);
+  addTimeline(s,`🎂 Age 65. Looking back on a life lived as "${s.title}".`);
+}
+/* 検証用：1人生を自動で最後まで進める */
+function simulateFullLife(opts){
+  const s=createState(opts);
+  while(s.phase==="training")doTrainingSpin(s);
+  s.phase="life";s.age=18;
+  let guard=0;
+  while(!s.finished&&guard++<300){
+    if(s.pending){
+      const p=s.pending;
+      if(p.type==="choice"){s.pending=null;resolveChoice(s,p.choice,chooseOptionIndex(s,p.choice));}
+      else if(p.type==="minigame"){
+        const ev=p.events;s.pending=null;
+        if(p.kind==="world")resolveWorldFinal(s,autoMiniScore(s,true),ev);
+        else resolveKeyTournament(s,autoMiniScore(s,false),ev);
+        finalizeYear(s,ev);
+      }
+      else if(p.type==="retire"){
+        s.pending=null;
+        const retireNow=p.forced||Math.random()<clamp(0.35+(s.age-37)*0.09,0.35,0.95);
+        if(retireNow)doRetire(s);
+      }
+      else if(p.type==="career"){
+        const ranked=[...CAREERS].sort((a,b)=>b.apt(s)-a.apt(s));
+        chooseCareer(s,(Math.random()<0.7?ranked[0]:pick(ranked.slice(0,3))).id);
+      }
+      continue;
+    }
+    advanceYear(s,false);
+  }
+  return s;
+}
+
+
+/* ============================================================
+   周回メタシステム（実績・図鑑・ショップ・名鑑）
+   ============================================================ */
+const META_KEY="dartsLifeMeta1";
+function defaultMeta(){
+  return{points:0,lives:0,achievements:{},specialsSeen:{},titles:{},careersDone:{},
+    players:[],inventory:{},stats:{titles:0,wins:0},best:null};
+}
+function loadMeta(){
+  try{
+    if(typeof localStorage==="undefined")return defaultMeta();
+    const m=JSON.parse(localStorage.getItem(META_KEY)||"null");
+    return m?Object.assign(defaultMeta(),m):defaultMeta();
+  }catch(e){return defaultMeta();}
+}
+let meta=loadMeta();
+function saveMeta(){
+  try{if(typeof localStorage!=="undefined")localStorage.setItem(META_KEY,JSON.stringify(meta));}catch(e){}
+}
+function recordSpecialSeen(id){
+  if(!meta.specialsSeen[id]){meta.specialsSeen[id]=1;saveMeta();}
+}
+const SHOP_ITEMS=[
+  {id:"boost",icon:"💪",name:"Starting Ability Boost",desc:"+1 to all abilities when training begins",cost:400},
+  {id:"talent",icon:"🌱",name:"Blooming Talent",desc:"Talent factor +4%, making abilities grow faster during training",cost:700},
+  {id:"reroll",icon:"🎲",name:"Reroll Ticket",desc:"Reroll the training slots once",cost:250},
+  {id:"specialTicket",icon:"🎫",name:"Guaranteed Skill Ticket",desc:"Gain one special skill when training begins: 10% Gold Skill / 90% Blue Skill",cost:900},
+  {id:"extraSpin",icon:"🎰",name:"Training Extension",desc:"+1 training slot spin",cost:1200},
+  {id:"amulet",icon:"🧿",name:"Protective Charm",desc:"Negates one Red Skill",cost:350},
+  {id:"moneyUp",icon:"💰",name:"Sponsor Advance",desc:"Starting funds +¥5,000,000",cost:200},
+  {id:"popUp",icon:"⭐",name:"Hometown Hopes",desc:"Starting Popularity +12",cost:200}
+];
+const ALL_TITLES=["👑 Legend","🌟 Champion & Success Story","🏆 World Champion","🏛️ Hall of Fame Player",
+  "🎯 Clutch Performer","💼 Second-Career Success","🎢 Roller-Coaster Fan Favorite","🔥 World-Class Top Player","🧑‍🏫 Seasoned Craftsman"];
+function hasConsecutive(ages,n){
+  const set=new Set(ages);
+  return ages.some(a=>{for(let i=1;i<n;i++)if(!set.has(a+i))return false;return true;});
+}
+const redCount=s=>s.specials.filter(id=>specialById(id).rarity==="red").length;
+const goldCount=s=>s.specials.filter(id=>specialById(id).rarity==="gold").length;
+const ACHIEVEMENTS=[
+  {id:"first_win",icon:"🏆",name:"First Title",desc:"Win your first tour event",points:50,check:s=>s.wins>=1},
+  {id:"wins10",icon:"🏆",name:"Double-Digit Wins",desc:"Win 10 tour events in total",points:100,check:s=>s.wins>=10},
+  {id:"wins25",icon:"🏆",name:"Serial Winner",desc:"Win 25 tour events in total",points:250,check:s=>s.wins>=25},
+  {id:"wins40",icon:"👑",name:"Winning Machine",desc:"Win 40 tour events in total",points:500,check:s=>s.wins>=40},
+  {id:"first_final",icon:"🥈",name:"Chasing the World Crown",desc:"Reach the World Championship final",points:100,check:s=>s.worldFinals>=1},
+  {id:"world_champ",icon:"👑",name:"World Champion",desc:"Win the World Championship",points:500,check:s=>s.worldTitles>=1},
+  {id:"world2",icon:"👑",name:"Second Coronation",desc:"Win 2 world titles",points:700,check:s=>s.worldTitles>=2},
+  {id:"world3",icon:"👑",name:"Foundation of a Dynasty",desc:"Win 3 world titles",points:1000,check:s=>s.worldTitles>=3},
+  {id:"world5",icon:"🌟",name:"Proof of a Legend",desc:"Win 5 world titles",points:2000,check:s=>s.worldTitles>=5},
+  {id:"repeat",icon:"🔥",name:"Back-to-Back Champion",desc:"Win the World Championship 2 years in a row",points:800,check:s=>hasConsecutive(s.titleAges,2)},
+  {id:"threepeat",icon:"🔥",name:"Three-Peat",desc:"Win the World Championship 3 years in a row",points:2000,check:s=>hasConsecutive(s.titleAges,3)},
+  {id:"young_champ",icon:"🌱",name:"Young Champion",desc:"Become world champion at age 25 or younger",points:800,check:s=>s.firstTitleAge!==null&&s.firstTitleAge<=25},
+  {id:"old_champ",icon:"🦉",name:"Late-Blooming Champion",desc:"Win your first world title at age 35 or older",points:1000,check:s=>s.firstTitleAge!==null&&s.firstTitleAge>=35},
+  {id:"rank1",icon:"🌍",name:"World No. 1",desc:"Reach No. 1 in the world rankings",points:400,check:s=>s.bestRank<=1},
+  {id:"rank10",icon:"🌍",name:"World Top 10",desc:"Reach a career-best ranking inside the top 10",points:150,check:s=>s.bestRank<=10},
+  {id:"gradeS",icon:"💎",name:"S-Class Prodigy",desc:"Earn an S-rank rating in training",points:300,check:s=>s.grade==="S"},
+  {id:"gradeA",icon:"💎",name:"Rising Prospect",desc:"Earn an A-rank or higher rating in training",points:100,check:s=>["S","A"].includes(s.grade)},
+  {id:"specials5",icon:"✨",name:"Skill Collector",desc:"Hold 5 special skills at once",points:300,check:s=>s.specials.length>=5},
+  {id:"gold2",icon:"🌟",name:"Double Gold",desc:"Hold 2 Gold Skills at once",points:500,check:s=>goldCount(s)>=2},
+  {id:"red_champ",icon:"🎢",name:"Champion Against the Odds",desc:"Become world champion while holding 3 Red Skills",points:1500,check:s=>redCount(s)>=3&&s.worldTitles>=1},
+  {id:"red3",icon:"😱",name:"Born Under a Bad Star",desc:"Hold 3 Red Skills at once",points:200,check:s=>redCount(s)>=3},
+  {id:"dex_half",icon:"📖",name:"Special Skill Dex: Half Complete",desc:"Fill at least 50% of the Special Skill Dex",points:400,check:(s,m)=>Object.keys(m.specialsSeen).length>=13},
+  {id:"dex_full",icon:"📚",name:"Special Skill Dex Complete",desc:"Have obtained all 25 special skills",points:2000,check:(s,m)=>Object.keys(m.specialsSeen).length>=25},
+  {id:"long_career",icon:"🎯",name:"Still Playing at 40",desc:"Keep playing professionally until at least age 40",points:200,check:s=>(s.retireAge||0)>=40},
+  {id:"iron_career",icon:"🦾",name:"Still Playing at 45",desc:"Keep playing professionally until at least age 45",points:600,check:s=>(s.retireAge||0)>=45},
+  {id:"rich",icon:"💰",name:"¥50 Million in Assets",desc:"Reach ¥50 million in assets",points:200,check:s=>(s.maxMoney||0)>=5000},
+  {id:"rich2",icon:"🏦",name:"¥100 Million in Assets",desc:"Reach ¥100 million in assets",points:600,check:s=>(s.maxMoney||0)>=10000},
+  {id:"hall",icon:"🏛️",name:"Hall of Famer",desc:"Be inducted into the Darts Hall of Fame",points:1000,check:s=>s.hallOfFame},
+  {id:"career80",icon:"💼",name:"Second-Life Superstar",desc:"Reach a second-career success score of 80 or higher",points:400,check:s=>s.careerSuccess>=80},
+  {id:"careers_all",icon:"🗂️",name:"Many Lives, Many Paths",desc:"Experience all 6 second careers",points:1000,check:(s,m)=>Object.keys(m.careersDone).length>=6},
+  {id:"titles5",icon:"🎭",name:"Title Collector",desc:"Collect 5 different ending titles",points:600,check:(s,m)=>Object.keys(m.titles).length>=5},
+  {id:"titles_all",icon:"🎭",name:"Title Completionist",desc:"Collect all 9 ending titles",points:2000,check:(s,m)=>Object.keys(m.titles).length>=9},
+  {id:"hard_champ",icon:"🔥",name:"Hard Mode Champion",desc:"Become world champion on Hard difficulty or higher",points:1000,check:s=>s.difficulty!=="normal"&&s.worldTitles>=1},
+  {id:"legend_champ",icon:"👑",name:"Legend Mode Champion",desc:"Become world champion on Legend difficulty",points:2500,check:s=>s.difficulty==="legend"&&s.worldTitles>=1},
+  {id:"lives5",icon:"🔄",name:"Five Lives",desc:"Complete 5 lives",points:300,check:(s,m)=>m.lives>=5},
+  {id:"lives10",icon:"🔄",name:"Ten Lives",desc:"Complete 10 lives",points:800,check:(s,m)=>m.lives>=10},
+  {id:"total_titles5",icon:"👑",name:"Five Crowns in Total",desc:"Win 5 world titles across all lives",points:1000,check:(s,m)=>m.stats.titles>=5},
+  {id:"married",icon:"❤️",name:"Happy Family",desc:"Get married and have a child",points:100,check:s=>s.married&&s.children>=1},
+  {id:"pop90",icon:"⭐",name:"National Star",desc:"Reach 90 Popularity",points:400,check:s=>s.popularity>=90},
+  {id:"mini150",icon:"🎯",name:"Divine Three Darts",desc:"Score 150 or more in the minigame",points:400,check:s=>(s.miniStats&&s.miniStats.best>=150)},
+  {id:"mini180",icon:"💯",name:"Perfect 180",desc:"Score 180 in the minigame",points:1500,check:s=>(s.miniStats&&s.miniStats.perfect>=1)},
+  {id:"key5",icon:"🏟️",name:"Master of the Big Stage",desc:"Win the Grand Masters 5 times in total",points:600,check:s=>(s.keyWins||0)>=5},
+  {id:"comeback",icon:"🔥",name:"Underdog Champion",desc:"Become world champion after a C-rank or lower training rating",points:1500,check:s=>["C","D"].includes(s.grade)&&s.worldTitles>=1},
+  {id:"choice_master",icon:"🧭",name:"Master of Life's Crossroads",desc:"Succeed at 8 gambles at life's crossroads",points:600,check:s=>(s.choiceStats&&s.choiceStats.success>=8)},
+  {id:"giant_killer",icon:"⚔️",name:"Giant Killing",desc:"Win the Grand Masters 3 times and reach a career-best top-10 ranking",points:800,check:s=>(s.keyWins||0)>=3&&s.bestRank<=10}
+];
+function lifePoints(s){
+  let p=100+s.worldTitles*300+s.wins*8+s.worldFinals*40+(s.keyWins||0)*30+Math.round(s.careerSuccess*2);
+  p+=Math.max(0,60-s.bestRank)*4;
+  if(s.hallOfFame)p+=500;
+  p=Math.round(p*(DIFFICULTY[s.difficulty]||DIFFICULTY.normal).reward);
+  return p;
+}
+function finalizeMeta(s){
+  if(s.metaSaved)return;
+  s.metaSaved=true;
+  meta.lives++;
+  meta.stats.titles+=s.worldTitles;
+  meta.stats.wins+=s.wins;
+  for(const id of s.specials)meta.specialsSeen[id]=1;
+  if(s.title)meta.titles[s.title]=(meta.titles[s.title]||0)+1;
+  if(s.career)meta.careersDone[s.career]=(meta.careersDone[s.career]||0)+1;
+  meta.players.unshift({name:s.name,title:s.title,worldTitles:s.worldTitles,wins:s.wins,
+    bestRank:s.bestRank,retireAge:s.retireAge,career:s.career,difficulty:s.difficulty,
+    hallOfFame:s.hallOfFame,money:s.money});
+  meta.players=meta.players.slice(0,30);
+  const score=s.worldTitles*1000+s.wins*10+s.careerSuccess;
+  if(!meta.best||score>meta.best.score){
+    meta.best={score,title:s.title,worldTitles:s.worldTitles,wins:s.wins,bestRank:s.bestRank,
+      totalPrize:s.totalPrize,careerSuccess:Math.round(s.careerSuccess)};
+  }
+  const newly=[];
+  let achPoints=0;
+  for(const a of ACHIEVEMENTS){
+    if(!meta.achievements[a.id]&&a.check(s,meta)){
+      meta.achievements[a.id]=1;newly.push(a);achPoints+=a.points;
+    }
+  }
+  s.newAchievements=newly;
+  s.pointsEarned=lifePoints(s)+achPoints;
+  meta.points+=s.pointsEarned;
+  saveMeta();
+}
+
+/* ============================================================
+   UI
+   ============================================================ */
+let state=createState();
+let busy=false,autoTimer=null,autoSpeed=1000,lastSpinInfo=null,mini=null;
+let selectedDifficulty="normal",selectedPerks={},recordView="summary",lastSnapshot=null;
+state.phase="start";
+const $=id=>document.getElementById(id);
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function confetti(){
+  const colors=["#ffd43b","#ff8fab","#69db7c","#74c0fc","#f5b301"];
+  for(let i=0;i<42;i++){
+    const d=document.createElement("div");
+    d.className="confetti";
+    d.style.left=Math.random()*100+"vw";
+    d.style.background=pick(colors);
+    d.style.animationDelay=(Math.random()*0.45)+"s";
+    document.body.appendChild(d);
+    setTimeout(()=>d.remove(),2400);
+  }
+}
+function specialChips(s){
+  if(!s.specials.length)return'<span class="small">No special skills yet</span>';
+  return s.specials.map(id=>{const sp=specialById(id);
+    return`<span class="special ${sp.rarity}" title="${esc(sp.desc)}">${sp.icon} ${sp.name} (${RARITY_LABEL[sp.rarity]})</span>`;}).join("");
+}
+function renderHud(){
+  const s=state;
+  const phaseLabel=s.phase==="start"?"New Life":s.phase==="training"?`Training: ${s.spinsLeft} spins left`
+    :s.phase==="profile"?"Profile"
+    :s.phase==="ending"?"Age 65: Ending"
+    :s.retired?`Retired: ${careerById(s.career)?careerById(s.career).name:""}`:"Active";
+  $("hud").innerHTML=
+    `<span class="chip">🪙 <b>${meta.points.toLocaleString()}pt</b></span>`+
+    (s.phase==="start"?"":`<span class="chip">🎂 <b>Age ${Math.floor(s.age)}</b></span>`)+
+    `<span class="chip">${phaseLabel}</span>`+
+    (s.phase==="life"||s.phase==="ending"?`<span class="chip">💰 <b>${fmtMoney(s.money)}</b></span>`:"")+
+    (s.phase==="life"&&!s.retired?`<span class="chip">🌍 <b>No. ${s.ranking}</b></span>`:"");
+  $("tabMainLabel").textContent=s.phase==="start"?"Start":s.phase==="training"?"Training":s.phase==="ending"?"Result":"Life";
+}
+function abilityRows(s){
+  return ABILITIES.map(a=>{
+    const v=Math.round(s[a.stat]);
+    return`<div class="ability"><span>${a.icon} ${a.label}</span>
+      <span class="rank-badge rank-${rankOf(v)}">${rankOf(v)}</span>
+      <span class="bar"><i style="width:${clamp(v,0,100)}%"></i></span><b>${v}</b></div>`;
+  }).join("");
+}
+function renderAbility(){
+  const s=state;
+  $("screen-ability").innerHTML=`<div class="card scroll">
+    <h2>📊 Abilities</h2>
+    <p class="small">Overall Rating <b style="color:var(--accent);font-size:17px">${overallOf(s)}</b>
+    ${s.gradeLabel?` (${s.gradeLabel})`:""} / World Ranking: No. ${s.ranking} (Best: No. ${s.bestRank})</p>
+    ${abilityRows(s)}
+    <h3>Special Skills (${s.specials.length})</h3>
+    <div>${specialChips(s)}</div>
+    ${s.specials.map(id=>{const sp=specialById(id);
+      return`<p class="small">${sp.icon} <b>${sp.name}</b> (${RARITY_LABEL[sp.rarity]}): ${esc(sp.desc)}</p>`;}).join("")}
+  </div>`;
+}
+function renderTimeline(){
+  const items=[...state.timeline].reverse();
+  $("screen-timeline").innerHTML=`<div class="card scroll">
+    <h2>📖 Life Timeline</h2>
+    ${items.length?items.map(t=>`<div class="timeline-item"><b>Age ${t.age}</b> ${esc(t.text)}</div>`).join("")
+      :'<p class="small">No records yet. Spin the training slots to get started.</p>'}
+  </div>`;
+}
+function loadBest(){
+  try{return JSON.parse(localStorage.getItem("dartsLifeBest2")||"null");}catch(e){return null;}
+}
+function saveBest(s){
+  try{
+    const prev=loadBest();
+    const score=s.worldTitles*1000+s.wins*10+s.careerSuccess;
+    if(!prev||score>prev.score){
+      localStorage.setItem("dartsLifeBest2",JSON.stringify({score,title:s.title,worldTitles:s.worldTitles,
+        wins:s.wins,bestRank:s.bestRank,totalPrize:s.totalPrize,careerSuccess:Math.round(s.careerSuccess)}));
+    }
+  }catch(e){/* localStorage不可環境では無視 */}
+}
+function numbersHtml(s){
+  return`<div class="numbers">
+    <div class="number"><span>👑 World Titles</span><b>${s.worldTitles}</b></div>
+    <div class="number"><span>🏆 Tour Wins</span><b>${s.wins}</b></div>
+    <div class="number"><span>🌍 Best Ranking</span><b>No. ${s.bestRank}</b></div>
+    <div class="number"><span>💰 Career Earnings</span><b>${fmtMoney(s.totalPrize)}</b></div>
+    <div class="number"><span>🎯 Retirement Age</span><b>${s.retireAge?s.retireAge+" yrs old":"Still Active"}</b></div>
+    <div class="number"><span>💼 Second-Career Success</span><b>${Math.round(s.careerSuccess)}</b></div>
+    <div class="number"><span>🏦 Current Assets</span><b>${fmtMoney(s.money)}</b></div>
+    <div class="number"><span>⭐ Popularity</span><b>${rankOf(s.popularity)} (${Math.round(s.popularity)})</b></div>
+  </div>`;
+}
+
+function renderRecord(){
+  const s=state;
+  const tabs=[["summary","🏆 Records"],["achievements","🏅 Achievements"],["dex","📖 Special Skill Dex"],["titles","🎭 Titles"],["players","🗂️ Player Archive"]]
+    .map(([id,label])=>`<button data-rv="${id}" class="${recordView===id?"active":""}">${label}</button>`).join("");
+  let body="";
+  if(recordView==="summary"){
+    const best=meta.best;
+    body=`${s.phase!=="start"?numbersHtml(s):""}
+      <div class="numbers">
+        <div class="number"><span>🪙 Legacy Points</span><b>${meta.points.toLocaleString()}pt</b></div>
+        <div class="number"><span>🔄 Lives Completed</span><b>${meta.lives}</b></div>
+        <div class="number"><span>🏅 Achievements</span><b>${Object.keys(meta.achievements).length}/${ACHIEVEMENTS.length}</b></div>
+        <div class="number"><span>📖 Special Skill Dex</span><b>${Object.keys(meta.specialsSeen).length}/${SPECIALS.length}</b></div>
+        <div class="number"><span>👑 Total World Titles</span><b>${meta.stats.titles}</b></div>
+        <div class="number"><span>🏆 Total Tour Wins</span><b>${meta.stats.wins}</b></div>
+      </div>
+      <h3>All-Time Best</h3>
+      ${best?`<p>${esc(best.title)}<br><span class="small">World Titles: ${best.worldTitles} / Tour Wins: ${best.wins} / Best Ranking: No. ${best.bestRank} / Career Earnings: ${fmtMoney(best.totalPrize)}</span></p>`
+        :'<p class="small">No records yet. Live a life through to age 65 and it will be recorded here.</p>'}
+      <button class="ghost" id="restartBtn2">Start Over</button>`;
+  }else if(recordView==="achievements"){
+    body=`<p class="small">Unlocked: ${Object.keys(meta.achievements).length}/${ACHIEVEMENTS.length} (earn Legacy Points for each achievement)</p>`+
+      ACHIEVEMENTS.map(a=>{
+        const got=!!meta.achievements[a.id];
+        return`<div class="ach-item ${got?"":"locked"}"><div style="font-size:24px">${got?a.icon:"🔒"}</div>
+          <div class="grow"><div class="t">${a.name}</div><div class="x">${a.desc}</div></div>
+          <b style="color:var(--accent)">${got?"Unlocked":a.points+"pt"}</b></div>`;
+      }).join("");
+  }else if(recordView==="dex"){
+    const seen=Object.keys(meta.specialsSeen).length;
+    body=`<p class="small">Completion: ${Math.round(seen/SPECIALS.length*100)}% (${seen}/${SPECIALS.length})</p>
+      <div class="dex-grid">${SPECIALS.map(sp=>{
+        if(!meta.specialsSeen[sp.id])return`<div class="dex-item locked">???<div class="x" style="font-size:12px">${RARITY_LABEL[sp.rarity]}</div></div>`;
+        return`<div class="dex-item ${sp.rarity}"><b>${sp.icon} ${sp.name}</b> (${RARITY_LABEL[sp.rarity]})<br>
+          <span class="small">${esc(sp.desc)}</span></div>`;
+      }).join("")}</div>`;
+  }else if(recordView==="titles"){
+    body=`<p class="small">Ending Title Collection (${Object.keys(meta.titles).length}/${ALL_TITLES.length})</p>`+
+      ALL_TITLES.map(t=>{
+        const n=meta.titles[t]||0;
+        return`<div class="ach-item ${n?"":"locked"}"><div class="grow"><div class="t">${n?esc(t):"???"}</div></div>
+          <b style="color:var(--accent)">${n?n+" times":"Not Yet Earned"}</b></div>`;
+      }).join("")+
+      `<h3>Second Careers Experienced</h3>`+
+      CAREERS.map(c=>{
+        const n=meta.careersDone[c.id]||0;
+        return`<div class="ach-item ${n?"":"locked"}"><div style="font-size:22px">${c.icon}</div>
+          <div class="grow"><div class="t">${c.name}</div></div><b style="color:var(--accent)">${n?n+" times":"Not Yet Experienced"}</b></div>`;
+      }).join("");
+  }else if(recordView==="players"){
+    body=meta.players.length?meta.players.map((p,i)=>{
+      const c=careerById(p.career);
+      return`<div class="ach-item"><div style="font-size:22px">${p.hallOfFame?"🏛️":p.worldTitles>0?"👑":"🎯"}</div>
+        <div class="grow"><div class="t">${esc(p.name||"Unnamed Player")} <span class="small">${esc(p.title||"")}</span></div>
+        <div class="x">World Titles: ${p.worldTitles} / Tour Wins: ${p.wins} / Best: No. ${p.bestRank} / Retired at ${p.retireAge||"-"}
+        ${c?" / "+c.name:""} / ${DIFFICULTY[p.difficulty]?DIFFICULTY[p.difficulty].label:""}</div></div></div>`;
+    }).join(""):'<p class="small">No players yet. Complete a life and they will be added to the Player Archive.</p>';
+  }
+  $("screen-record").innerHTML=`<div class="card scroll">
+    <h2>🏆 Records & Completion</h2>
+    <div class="subtabs">${tabs}</div>
+    ${body}
+  </div>`;
+  document.querySelectorAll("[data-rv]").forEach(b=>b.addEventListener("click",()=>{
+    recordView=b.dataset.rv;renderRecord();
+  }));
+  const rb=$("restartBtn2");
+  if(rb)rb.addEventListener("click",restart);
+}
+function restart(){
+  stopAuto();state=createState();state.phase="start";
+  lastSpinInfo=null;mini=null;busy=false;lastSnapshot=null;selectedPerks={};
+  renderAll();switchTab("main");
+}
+
+/* ----- メイン画面：フェーズ別 ----- */
+
+/* ---------- 共有機能（公開版追加） ---------- */
+const GAME_URL="https://livermaker.github.io/darts-life/en.html";
+const GAME_INTRO="🎯Free browser game: Darts Player Life\nSpin the training slots to build your abilities, debut at 18, and live to 65. Only about 1 in 8 become world champion!";
+function shareLinksHtml(text){
+  const u=encodeURIComponent(GAME_URL),t=encodeURIComponent(text);
+  return`<div class="share-row">
+    <button type="button" class="share-btn copy" onclick="navigator.clipboard&&navigator.clipboard.writeText(GAME_URL).then(()=>{this.textContent='Link Copied!'}).catch(()=>{})">Copy Link</button>
+    <a class="share-btn x" target="_blank" rel="noopener" href="https://twitter.com/intent/tweet?text=${t}&url=${u}">Share on X</a>
+  </div>`;
+}
+function resultShareText(s){
+  return`🎯 "Darts Player Life" Results\nPlayer: ${s.name}\nTitle: ${s.title}\n👑 World Titles: ${s.worldTitles} / 🏆 Tour Wins: ${s.wins}\n🌍 Best Ranking: No. ${s.bestRank} / Retired at ${s.retireAge||"-"}${s.hallOfFame?" / 🏛️ Hall of Fame":""}\nTry to become world champion yourself!`;
+}
+
+function renderMain(){
+  const s=state;
+  if(s.phase==="start")return renderStart();
+  if(s.phase==="training")return renderTraining();
+  if(s.phase==="profile")return renderProfile();
+  if(s.phase==="ending")return renderEnding();
+  if(s.pending){
+    if(s.pending.type==="choice")return renderChoice(s.pending.choice);
+    if(s.pending.type==="retire")return renderRetireChoice();
+    if(s.pending.type==="career")return renderCareerChoice();
+    if(s.pending.type==="minigame")return renderMiniGame();
+  }
+  return renderSim();
+}
+
+function renderStart(){
+  const diffBtns=Object.entries(DIFFICULTY).map(([id,d])=>
+    `<button data-diff="${id}" class="${selectedDifficulty===id?"selected":""}">${d.icon} ${d.label}<small>${d.desc}</small></button>`).join("");
+  const shop=SHOP_ITEMS.map(item=>{
+    const owned=meta.inventory[item.id]||0;
+    const selected=!!selectedPerks[item.id];
+    return`<div class="shop-item">
+      <div style="font-size:26px">${item.icon}</div>
+      <div class="grow"><div class="t">${item.name} ${owned?`<span style="color:var(--accent)">Owned: ${owned}</span>`:""}</div>
+      <div class="x">${item.desc}</div></div>
+      ${owned>0
+        ?`<button data-use="${item.id}" class="${selected?"selected":""}">${selected?"Using ✓":"Use"}</button>`
+        :`<button data-buy="${item.id}" ${meta.points<item.cost?"disabled":""}>Buy for ${item.cost}pt</button>`}
+    </div>`;
+  }).join("");
+  const achCount=Object.keys(meta.achievements).length;
+  const dexCount=Object.keys(meta.specialsSeen).length;
+  $("screen-main").innerHTML=`<div class="card scroll">
+    <h2>🎯 Start a New Life</h2>
+    <p class="small">Spin the training slots from age 15 to build your abilities, debut at 18, and live through to 65.
+      Only about 1 in 8 become world champion. Legacy Points: <b style="color:var(--accent)">${meta.points.toLocaleString()}pt</b>
+      / Achievements ${achCount}/${ACHIEVEMENTS.length} / Special Skill Dex ${dexCount}/${SPECIALS.length} / Lives Completed: ${meta.lives}</p>
+    <h3>Player Name</h3>
+    <input type="text" id="playerName" maxlength="12" placeholder="e.g. Alex" value="${esc(state.name==="Unnamed Player"?"":state.name)}">
+    <h3>Difficulty</h3>
+    <div class="diff-row">${diffBtns}</div>
+    <h3>🛒 Legacy Shop (perks are consumed in one life; up to 3 can be used)</h3>
+    ${shop}
+    <button class="primary" id="startBtn" style="margin-top:14px">🎰 Start Training Slots</button>
+    ${shareLinksHtml(GAME_INTRO)}
+    <p class="small">View achievements, the Skill Dex, and past players in the "Records" tab. Learn how to play on the <a href="about-en.html" style="color:var(--accent)">game introduction page</a>.</p>
+  </div>`;
+  const keepName=()=>{const n=$("playerName");if(n)state.name=n.value;};
+  document.querySelectorAll("[data-diff]").forEach(b=>b.addEventListener("click",()=>{
+    keepName();selectedDifficulty=b.dataset.diff;renderStart();
+  }));
+  document.querySelectorAll("[data-buy]").forEach(b=>b.addEventListener("click",()=>{
+    keepName();
+    const item=SHOP_ITEMS.find(x=>x.id===b.dataset.buy);
+    if(meta.points>=item.cost){
+      meta.points-=item.cost;
+      meta.inventory[item.id]=(meta.inventory[item.id]||0)+1;
+      saveMeta();renderAll();
+    }
+  }));
+  document.querySelectorAll("[data-use]").forEach(b=>b.addEventListener("click",()=>{
+    keepName();
+    const id=b.dataset.use;
+    if(selectedPerks[id])delete selectedPerks[id];
+    else if(Object.keys(selectedPerks).length<3)selectedPerks[id]=1;
+    renderStart();
+  }));
+  $("startBtn").addEventListener("click",()=>{
+    const name=($("playerName").value||"").trim()||"Unnamed Player";
+    const perks={};
+    for(const id in selectedPerks){
+      if((meta.inventory[id]||0)>0){meta.inventory[id]--;perks[id]=1;}
+    }
+    saveMeta();
+    state=createState({name,difficulty:selectedDifficulty,perks});
+    lastSpinInfo=null;lastSnapshot=null;selectedPerks={};
+    if(state.flags.ticketSpecial){
+      const sp=specialById(state.flags.ticketSpecial);
+      recordSpecialSeen(sp.id);
+      lastSpinInfo={results:SLOT_REELS.map(r=>({stat:r.stat,label:r.label,icon:r.icon,rank:"-",growth:0})),special:sp};
+    }
+    renderAll();
+  });
+}
+function renderTraining(){
+  const s=state;
+  const reels=SLOT_REELS.map((r,i)=>{
+    const last=lastSpinInfo?lastSpinInfo.results[i]:null;
+    return`<div class="reel-box"><div class="reel-label">${r.icon} ${r.label}</div>
+      <div class="reel ${last?"rank-"+last.rank:""}" id="reel${i}">${last?last.rank:"?"}</div>
+      <div class="reel-growth" id="growth${i}">${last?(last.growth>0?"+"+last.growth:last.growth):""}</div></div>`;
+  }).join("");
+  const pct=Math.round(s.spinsDone/s.spinsTotal*100);
+  $("screen-main").innerHTML=`<div class="scroll">
+    <div class="slot-machine">
+      <div class="slot-title">🎰 Training Slots (Ages 15–18)</div>
+      <div class="reels">${reels}</div>
+    </div>
+    <div class="progress"><i style="width:${pct}%"></i></div>
+    <p class="small center"><b style="color:var(--accent);font-size:16px">${s.spinsLeft} spins</b> left / ${s.spinsTotal} total spins will decide your abilities and special skills (currently age ${Math.floor(s.age)})</p>
+    ${lastSpinInfo&&lastSpinInfo.special?`<div class="banner ${lastSpinInfo.special.rarity}">${lastSpinInfo.special.icon} Acquired ${RARITY_LABEL[lastSpinInfo.special.rarity]} "${lastSpinInfo.special.name}"!<br><span style="font-weight:400;font-size:13px">${esc(lastSpinInfo.special.desc)}</span></div>`:""}
+    <button class="primary" id="spinBtn" ${busy?"disabled":""}>Spin the Slots</button>
+    <div class="btnrow">
+      <button id="autoSpinBtn" ${busy?"disabled":""}>⏩ Auto-Spin the Rest</button>
+      ${s.perks.reroll&&lastSnapshot&&s.spinsDone>0?`<button id="rerollBtn" ${busy?"disabled":""}>🎲 Use a Reroll Ticket</button>`:""}
+    </div>
+    <p class="small center">${DIFFICULTY[s.difficulty].icon} ${DIFFICULTY[s.difficulty].label} / ${esc(s.name)}</p>
+    <p class="small">An S rank means big growth, and rolling an S can also earn you a special skill. Roll two or more Fs and you risk picking up a Red Skill... When training ends, you turn pro at 18, and from there it's a life simulation through age 65.</p>
+  </div>`;
+  $("spinBtn").addEventListener("click",()=>spinOnce(false));
+  $("autoSpinBtn").addEventListener("click",autoSpinAll);
+  const rb=$("rerollBtn");
+  if(rb)rb.addEventListener("click",async()=>{
+    if(!lastSnapshot||!state.perks.reroll)return;
+    state=JSON.parse(lastSnapshot);
+    state.perks.reroll=0;
+    lastSnapshot=null;lastSpinInfo=null;
+    renderAll();
+    await spinOnce(false);
+  });
+}
+function spinOnce(fast){
+  return new Promise(resolve=>{
+    if(busy||state.phase!=="training"){resolve();return;}
+    busy=true;renderHud();
+    lastSnapshot=JSON.stringify(state);
+    const spinBtn=$("spinBtn"),autoBtn=$("autoSpinBtn");
+    if(spinBtn)spinBtn.disabled=true;
+    if(autoBtn)autoBtn.disabled=true;
+    const info=doTrainingSpin(state);
+    lastSpinInfo=info;
+    const letters=["S","A","B","C","D","E","F"];
+    const reelEls=SLOT_REELS.map((_,i)=>$("reel"+i));
+    const timers=reelEls.map(el=>{
+      if(!el)return null;
+      el.className="reel spinning";
+      return setInterval(()=>{el.textContent=pick(letters);},65);
+    });
+    reelEls.forEach((el,i)=>{
+      setTimeout(()=>{
+        if(timers[i])clearInterval(timers[i]);
+        if(el){el.textContent=info.results[i].rank;el.className="reel rank-"+info.results[i].rank;}
+        const g=$("growth"+i);
+        if(g)g.textContent=info.results[i].growth>0?"+"+info.results[i].growth:info.results[i].growth;
+        if(i===reelEls.length-1){
+          setTimeout(()=>{
+            busy=false;
+            if(info.results.some(r=>r.rank==="S")||(info.special&&info.special.rarity==="gold"))confetti();
+            renderAll();
+            resolve();
+          },fast?120:260);
+        }
+      },(fast?140:330)+i*(fast?45:95));
+    });
+  });
+}
+async function autoSpinAll(){
+  while(state.phase==="training"&&state.spinsLeft>0){
+    await spinOnce(true);
+  }
+}
+function renderProfile(){
+  const s=state;
+  $("screen-main").innerHTML=`<div class="card scroll center">
+    <p class="small" style="margin:0">🎓 Training Complete: Player Profile</p>
+    <div class="big-grade">${s.grade}</div>
+    <h2>${s.gradeLabel} (Overall ${s.overall})</h2>
+    <p><b style="color:var(--accent);font-size:19px">${esc(s.route)}</b><br>
+    <span class="small">Debuts at 18, ranked #${s.ranking} in the world</span></p>
+    <div class="event" style="text-align:left"><div class="t">🔍 Scout Report</div>
+      <div class="x">${esc(scoutComment(s))}</div></div>
+    <div style="text-align:left">${abilityRows(s)}</div>
+    <h3>Special Skills</h3>
+    <div>${specialChips(s)}</div>
+    <button class="primary" id="startLifeBtn" style="margin-top:16px">▶ Start Life at 18</button>
+    <p class="small">No more slots from here. Life moves forward one year at a time, all the way to age 65.</p>
+  </div>`;
+  $("startLifeBtn").addEventListener("click",()=>{
+    state.phase="life";state.age=18;
+    addTimeline(state,`🎯 Turned pro at 18 (${state.route}), starting at world ranking #${state.ranking}.`);
+    renderAll();
+  });
+}
+function eventsHtml(events){
+  if(!events||!events.length)return'<p class="small">Press "Next Year" to live through one year of life.</p>';
+  return events.map(e=>`<div class="event ${e.tone||""}">
+    <div class="t">${e.icon} ${esc(e.title)}</div>
+    <div class="x">${esc(e.text)}</div>
+    ${e.effects&&e.effects.length?`<div class="effects">${e.effects.map(t=>`<span>${esc(t)}</span>`).join("")}</div>`:""}
+  </div>`).join("");
+}
+function renderSim(){
+  const s=state;
+  const stage=s.retired?`Retired: ${careerById(s.career)?careerById(s.career).name:""}`
+    :s.age<=25?"Development":s.age<=35?"Prime":s.age<=45?"Veteran Years":"Late Career";
+  $("screen-main").innerHTML=`
+    <div class="card" style="flex:0 0 auto;padding:12px 16px">
+      <div class="year-head"><span class="age">Age ${s.age}</span>
+        <span class="chip">${stage}</span>
+        ${!s.retired?`<span class="chip">🌍 #${s.ranking}</span><span class="chip">👑 Titles: ${s.worldTitles}</span><span class="chip">🏆 Wins: ${s.wins}</span>`
+          :`<span class="chip">💼 Career Success ${Math.round(s.careerSuccess)}</span>`}
+      </div>
+    </div>
+    <div class="scroll" id="simEvents" style="padding:2px 2px 8px">${eventsHtml(s.lastYearEvents)}</div>
+    <div style="flex:0 0 auto">
+      <button class="primary" id="nextYearBtn">▶ Next Year (Age ${s.age+1>65?65:s.age+1})</button>
+      <div class="btnrow">
+        <button id="autoBtn" class="${autoTimer?"":"green"}">${autoTimer?"⏸ Stop Auto-Play":"⏩ Auto-Play"}</button>
+        <select id="speedSel" aria-label="Auto-play speed">
+          <option value="1100" ${autoSpeed===1100?"selected":""}>Normal Speed</option>
+          <option value="420" ${autoSpeed===420?"selected":""}>Fast</option>
+        </select>
+      </div>
+    </div>`;
+  $("nextYearBtn").addEventListener("click",()=>{stopAuto();stepYear();});
+  $("autoBtn").addEventListener("click",()=>{autoTimer?stopAuto():startAuto();renderMain();});
+  $("speedSel").addEventListener("change",e=>{
+    autoSpeed=+e.target.value;
+    if(autoTimer){stopAuto();startAuto();}
+  });
+}
+function stepYear(){
+  advanceYear(state,true);
+  if(state.phase==="ending")saveBest(state);
+  renderAll();
+}
+function startAuto(){
+  stopAuto();
+  autoTimer=setInterval(()=>{
+    if(state.pending||state.finished||state.phase!=="life"){stopAuto();renderAll();return;}
+    stepYear();
+    if(state.pending||state.finished){stopAuto();renderAll();}
+  },autoSpeed);
+}
+function stopAuto(){
+  if(autoTimer){clearInterval(autoTimer);autoTimer=null;}
+}
+function renderChoice(choice){
+  const s=state;
+  const hintFor=o=>{
+    if(o.gamble){
+      const c=Math.round(choiceChance(s,o)*100);
+      return `🎲 Success chance: about ${c}% (varies with ${o.gamble.statLabel} ${Math.round(s[o.gamble.stat])}) / ${o.hint||""}`;
+    }
+    return `🛡️ ${o.hint||"A safe choice"}`;
+  };
+  $("screen-main").innerHTML=`<div class="card scroll">
+    <p class="small" style="margin:0">Age ${s.age}: A Turning Point (your choice will shape your future)</p>
+    <h2>${choice.icon} ${esc(choice.title)}</h2>
+    <p>${esc(choice.text)}</p>
+    ${choice.options.map((o,i)=>`<button class="choice-btn" data-i="${i}">${esc(o.label)}<small>${esc(o.desc||"")}</small><small style="color:var(--accent)">${esc(hintFor(o))}</small></button>`).join("")}
+  </div>`;
+  document.querySelectorAll(".choice-btn").forEach(btn=>{
+    btn.addEventListener("click",()=>{
+      const c=state.pending.choice;
+      state.pending=null;
+      const res=resolveChoice(state,c,+btn.dataset.i);
+      const fx=effectsText(res.applied);
+      if(res.specialGained)fx.push(`Acquired ${RARITY_LABEL[res.specialGained.rarity]} "${res.specialGained.name}"`);
+      if(res.specialRemoved)fx.push(`Overcame Red Skill "${res.specialRemoved.name}"`);
+      state.lastYearEvents=[{icon:c.icon,title:c.title+(res.chance!==null?(res.success?": The gamble paid off!":": The gamble failed..."):""),
+        text:res.text,effects:fx,tone:res.success?"good":"bad"}];
+      renderAll();
+    });
+  });
+}
+function renderRetireChoice(){
+  const s=state,p=s.pending;
+  $("screen-main").innerHTML=`<div class="card scroll">
+    <p class="small" style="margin:0">Age ${s.age}: At a Career Crossroads</p>
+    <h2>🎯 The Retirement Decision</h2>
+    <p>${p.forced?"You're reaching your physical limit. Continuing as a pro will be difficult."
+      :`You're feeling your decline more each season. Your current playing strength is about ${p.perf}. Fight on for one more year, or retire here?`}</p>
+    ${numbersHtml(s)}
+    ${p.forced?"":'<button class="choice-btn" id="continueBtn">🔥 Play One More Year<small>Show your veteran pride—but the decline will continue</small></button>'}
+    <button class="choice-btn" id="retireBtn">🎓 Retire and Start a Second Career<small>${s.wins>=8||s.worldTitles>=1?"Includes a farewell match mini-game":"Choose your next path in life"}</small></button>
+  </div>`;
+  const cont=$("continueBtn");
+  if(cont)cont.addEventListener("click",()=>{state.pending=null;renderAll();});
+  $("retireBtn").addEventListener("click",()=>{
+    if(state.wins>=8||state.worldTitles>=1){
+      state.pending={type:"minigame",kind:"farewell",age:state.age,events:[]};
+    }else{
+      doRetire(state);
+    }
+    renderAll();
+  });
+}
+function renderCareerChoice(){
+  const s=state;
+  const ranked=[...CAREERS].map(c=>({...c,apt:Math.round(c.apt(s))})).sort((a,b)=>b.apt-a.apt);
+  $("screen-main").innerHTML=`<div class="card scroll">
+    <p class="small" style="margin:0">Age ${s.age}: After Retirement</p>
+    <h2>💼 Choose Your Second Career</h2>
+    <p class="small">Aptitude is based on your Popularity, achievements, and abilities. You'll follow this path until age 65.</p>
+    ${ranked.map(c=>`<button class="choice-btn" data-id="${c.id}">${c.icon} ${c.name} <span style="color:var(--accent)">Aptitude ${c.apt}</span><small>${esc(c.desc)}</small></button>`).join("")}
+  </div>`;
+  document.querySelectorAll(".choice-btn").forEach(btn=>{
+    btn.addEventListener("click",()=>{
+      chooseCareer(state,btn.dataset.id);
+      state.lastYearEvents=[{icon:careerById(state.career).icon,title:"A New Life Begins",
+        text:`Your second life has begun: ${careerById(state.career).name}.`,effects:[],tone:"good"}];
+      renderAll();
+    });
+  });
+}
+
+/* ----- 大会ミニゲーム（世界選手権決勝・Farewell Match） ----- */
+function miniConditions(kind){
+  if(kind==="farewell")return[
+    {label:"Normal",speed:0.8,center:0.5},
+    {label:"Fans Cheering",speed:0.9,center:0.5},
+    {label:"The Final Dart",speed:1.0,center:0.5}];
+  const wind=Math.random()<0.5?0.42:0.58;
+  return[
+    {label:"Normal",speed:1.0,center:0.5},
+    {label:"Pressure Speeds Up the Gauge",speed:1.35,center:0.5},
+    {label:wind<0.5?"Wind from the Left (target shifts left)":"Wind from the Right (target shifts right)",speed:1.18,center:wind}];
+}
+function renderMiniGame(){
+  const s=state,p=s.pending;
+  const isWorld=p.kind==="world",isKey=p.kind==="key";
+  if(!mini||mini.kind!==p.kind||mini.age!==p.age){
+    mini={kind:p.kind,age:p.age,darts:[],pos:0.5,dir:1,raf:null,done:false,conditions:miniConditions(p.kind)};
+  }
+  const cond=mini.conditions[Math.min(mini.darts.length,2)];
+  const title=isWorld?"👑 World Championship Final":isKey?"🏟️ Grand Masters Final":"🎓 Farewell Match";
+  const desc=isWorld?`Score ${worldWinThreshold(s)} or more across 3 darts to become world champion. Fail, and you'll lose momentum and ranking. Stop the marker in the center of the white target.`
+    :isKey?`Score ${keyThreshold(s)} or more across 3 darts to win and gain a big boost to your ranking and momentum. Lose badly, and both will drop sharply.`
+    :"Your final 3 darts. Give the fans a finish to remember.";
+  $("screen-main").innerHTML=`<div class="card scroll center">
+    <p class="small" style="margin:0">Age ${p.age}: Mini-Game (high difficulty)</p>
+    <h2>${title}</h2>
+    <p class="small">${desc}</p>
+    <canvas id="board" width="340" height="340"></canvas>
+    <div class="dart-scores" id="dartScores">${mini.darts.length?mini.darts.map(d=>d.score).join(" + ")+" = "+mini.darts.reduce((a,d)=>a+d.score,0)+" pts":""}</div>
+    <div class="gauge"><div class="target" style="left:${cond.center*100}%"></div><div class="marker" id="gaugeMarker"></div></div>
+    <p class="small">${mini.done?"All 3 darts thrown":`Dart ${mini.darts.length+1}: ${cond.label}`} / Timing is everything—your abilities and special skills only steady your aim a little (${3-mini.darts.length} darts left)</p>
+    ${mini.done
+      ?'<button class="primary" id="miniResultBtn">See Results ▶</button>'
+      :'<button class="primary" id="throwBtn">🎯 Throw!</button>'}
+  </div>`;
+  drawBoard();
+  if(!mini.done){
+    startGauge();
+    $("throwBtn").addEventListener("click",throwDart);
+  }else{
+    $("miniResultBtn").addEventListener("click",finishMiniGame);
+  }
+}
+function drawBoard(){
+  const cv=$("board");if(!cv)return;
+  const ctx=cv.getContext("2d"),cx=170,cy=170;
+  ctx.clearRect(0,0,340,340);
+  const rings=[[162,"#151515"],[150,"#e8dcc0"],[138,"#c0392b"],[104,"#e8dcc0"],[92,"#151515"],[58,"#27ae60"],[46,"#e8dcc0"],[26,"#27ae60"],[13,"#c0392b"]];
+  // 20分割の雰囲気を出す放射線
+  for(const[r,c]of rings){ctx.fillStyle=c;ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.fill();}
+  ctx.strokeStyle="rgba(0,0,0,.35)";ctx.lineWidth=1.5;
+  for(let i=0;i<20;i++){
+    const a=i/20*Math.PI*2;
+    ctx.beginPath();ctx.moveTo(cx+Math.cos(a)*26,cy+Math.sin(a)*26);
+    ctx.lineTo(cx+Math.cos(a)*150,cy+Math.sin(a)*150);ctx.stroke();
+  }
+  ctx.fillStyle="#fff";ctx.font="bold 15px sans-serif";ctx.textAlign="center";
+  ctx.fillText("20",cx,cy-140);
+  if(mini)for(const d of mini.darts){
+    ctx.fillStyle="#f5b301";ctx.strokeStyle="#7a5200";ctx.lineWidth=2;
+    ctx.beginPath();ctx.arc(cx+d.x,cy+d.y,7,0,Math.PI*2);ctx.fill();ctx.stroke();
+  }
+}
+function startGauge(){
+  stopGauge();
+  const cond=mini.conditions[Math.min(mini.darts.length,2)];
+  const speed=clamp((0.026-(state.form-50)*0.00005-(hasSpecial(state,"formcraft")?0.002:0))*cond.speed,0.014,0.042);
+  const tick=()=>{
+    if(!mini||mini.done)return;
+    mini.pos+=mini.dir*speed;
+    if(mini.pos>=1){mini.pos=1;mini.dir=-1;}
+    if(mini.pos<=0){mini.pos=0;mini.dir=1;}
+    const m=$("gaugeMarker");
+    if(m)m.style.left=`calc(${(mini.pos*100).toFixed(1)}% - 3px)`;
+    mini.raf=requestAnimationFrame(tick);
+  };
+  mini.raf=requestAnimationFrame(tick);
+}
+function stopGauge(){
+  if(mini&&mini.raf)cancelAnimationFrame(mini.raf);
+  if(mini)mini.raf=null;
+}
+function throwDart(){
+  if(!mini||mini.done)return;
+  const s=state;
+  const cond=mini.conditions[Math.min(mini.darts.length,2)];
+  let err=Math.abs(mini.pos-cond.center)*2; // 0=的の中心,1=端
+  // 能力は補助：タイミングの正確さが主役
+  let factor=clamp(1.12-s.release/300-s.form/600-s.accuracy/800,0.72,1.05);
+  if(hasSpecial(s,"precision"))factor*=0.85;
+  if(hasSpecial(s,"concentration"))factor*=0.94;
+  if(hasSpecial(s,"softrelease"))factor*=0.94;
+  if(mini.kind==="world"){
+    if(hasSpecial(s,"clutch"))factor*=0.9;
+    if(hasSpecial(s,"pressure"))factor*=1.15;
+  }
+  if(hasSpecial(s,"stagefright"))factor*=1.08;
+  err=clamp(err*factor+Math.abs(gauss())*0.02,0,1);
+  let score;
+  if(err<=0.03)score=randInt(57,60);
+  else if(err<=0.08)score=randInt(48,56);
+  else if(err<=0.16)score=randInt(36,47);
+  else if(err<=0.30)score=randInt(22,35);
+  else if(err<=0.50)score=randInt(10,21);
+  else score=randInt(0,9);
+  const ang=Math.random()*Math.PI*2;
+  let dist=err*145;
+  let x=Math.cos(ang)*dist,y=Math.sin(ang)*dist-18;
+  if(mini.darts.length>0){
+    const pull=clamp((s.grouping-35)/160,0,0.35)+(hasSpecial(s,"groupmaster")?0.1:0);
+    x=x*(1-pull)+mini.darts[0].x*pull;
+    y=y*(1-pull)+mini.darts[0].y*pull;
+  }
+  mini.darts.push({score,x,y});
+  if(mini.darts.length>=3){mini.done=true;stopGauge();}
+  renderMiniGame();
+}
+function finishMiniGame(){
+  const s=state,p=s.pending;
+  const total=mini.darts.reduce((a,d)=>a+d.score,0);
+  stopGauge();mini=null;
+  if(p.kind==="world"||p.kind==="key"){
+    const events=p.events;
+    const won=p.kind==="world"?resolveWorldFinal(s,total,events):resolveKeyTournament(s,total,events);
+    s.pending=null;
+    finalizeYear(s,events);
+    if(won)confetti();
+  }else{
+    recordMini(s,total);
+    // Farewell Match
+    const popGain=total>=130?10:total>=90?6:3;
+    const moneyGain=total>=130?180:total>=90?90:40;
+    s.popularity=clamp(s.popularity+popGain,0,100);
+    s.money+=moneyGain;
+    s.pending=null;
+    doRetire(s);
+    s.lastYearEvents=[{icon:"🎓",title:"Farewell Match",text:`Your final 3 darts scored ${total} points. The venue erupted in applause.`,
+      effects:[`Popularity +${popGain}`,`Money +¥${moneyGain}0k`],tone:"good"}];
+    addTimeline(s,`🎓 Scored ${total} points in the farewell match and said goodbye to the fans.`);
+    if(total>=130)confetti();
+  }
+  if(s.phase==="ending")saveBest(s);
+  renderAll();
+}
+function renderEnding(){
+  const s=state;
+  const c=careerById(s.career);
+  $("screen-main").innerHTML=`<div class="card scroll center">
+    <p class="small" style="margin:0">🎂 Age 65: Looking Back on Your Life</p>
+    <h2 style="font-size:27px">${esc(s.title)}</h2>
+    <p class="small">Debuted via ${esc(s.route)} and retired at age ${s.retireAge||"-"}.
+      After that, the path was ${c?c.name:"a second career"}. ${s.hallOfFame?"Also earned a place in the Darts Hall of Fame.":""}
+      ${s.married?"Blessed with a family, too.":""}</p>
+    <div style="text-align:left">${numbersHtml(s)}</div>
+    <h3>Final Abilities</h3>
+    <div style="text-align:left">${abilityRows(s)}</div>
+    <h3>Special Skills Acquired</h3>
+    <div>${specialChips(s)}</div>
+    <div class="banner gold">🪙 Earned +${s.pointsEarned.toLocaleString()}pt in Legacy Points! (You now have ${meta.points.toLocaleString()}pt)</div>
+    ${s.newAchievements&&s.newAchievements.length?`<h3>🏅 New Achievement Unlocked!</h3>`+
+      s.newAchievements.map(a=>`<div class="ach-item"><div style="font-size:24px">${a.icon}</div>
+        <div class="grow" style="text-align:left"><div class="t">${a.name}</div><div class="x">${a.desc}</div></div>
+        <b style="color:var(--accent)">+${a.points}pt</b></div>`).join(""):""}
+    <h3>📣 Share Your Result</h3>
+    ${shareLinksHtml(resultShareText(s))}
+    <button class="primary" id="againBtn" style="margin-top:16px">🎰 Start a New Life</button>
+    <p class="small">See your full record from age 15 in the Timeline tab, and your achievements, special-skill dex, and player archive in the Records tab.</p>
+  </div>`;
+  $("againBtn").addEventListener("click",restart);
+}
+function renderAll(){
+  renderHud();renderMain();renderAbility();renderTimeline();renderRecord();
+}
+function switchTab(tab){
+  document.querySelectorAll(".screen").forEach(el=>el.classList.remove("active"));
+  $("screen-"+tab).classList.add("active");
+  document.querySelectorAll("#tabbar button").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));
+}
+if(typeof document!=="undefined"){
+  document.querySelectorAll("#tabbar button").forEach(b=>{
+    b.addEventListener("click",()=>switchTab(b.dataset.tab));
+  });
+  renderAll();
+}
+if(typeof module!=="undefined"&&module.exports){
+  module.exports={createState,doTrainingSpin,finishTraining,overallOf,gradeOf,advanceYear,resolveChoice,
+    doRetire,chooseCareer,simulateFullLife,performance,rankOf,SPECIALS,ABILITIES,CAREERS,LIFE_EVENTS,TRAINING_SPINS,DIFFICULTY,SHOP_ITEMS,ACHIEVEMENTS,lifePoints,worldWinThreshold,keyThreshold,autoMiniScore,resolveKeyTournament,resolveWorldFinal,choiceForYear,choiceChance,CHOICES};
+}
+</script>
+</body>
+</html>

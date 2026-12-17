@@ -1,12 +1,35 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://livermaker.github.io/darts-life/</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://livermaker.github.io/darts-life/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://livermaker.github.io/darts-life/en.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://livermaker.github.io/darts-life/"/>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://livermaker.github.io/darts-life/en.html</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://livermaker.github.io/darts-life/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://livermaker.github.io/darts-life/en.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://livermaker.github.io/darts-life/"/>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
     <loc>https://livermaker.github.io/darts-life/about.html</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://livermaker.github.io/darts-life/about.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://livermaker.github.io/darts-life/about-en.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://livermaker.github.io/darts-life/about.html"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://livermaker.github.io/darts-life/about-en.html</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://livermaker.github.io/darts-life/about.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://livermaker.github.io/darts-life/about-en.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://livermaker.github.io/darts-life/about.html"/>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
